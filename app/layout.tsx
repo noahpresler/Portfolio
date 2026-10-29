@@ -34,6 +34,7 @@ export const metadata: Metadata = {
     "MiaraOS",
     "NameWise",
     "WeWatch",
+    "PreslerOS",
     "Semester.ly",
   ],
   alternates: { canonical: "/", types: { "text/markdown": "/llms.txt" } },

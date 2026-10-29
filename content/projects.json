@@ -323,6 +323,131 @@
     "oneLiner": "A shared watchlist that blends two tastes into picks you’ll both love."
   },
   {
+    "slug": "presleros",
+    "name": "PreslerOS",
+    "url": "https://os.presler.me",
+    "year": 2026,
+    "platform": "iOS · Android · Web",
+    "tagline": "Our family, handled.",
+    "description": "Our family operating system: shared to-dos, groceries and trips, and a Mac at home that actually does them. It books the table, fills the carts and watches the flights, shows a plan, waits for Go, and asks again before it pays, books or sends anything. Built for one household, ours.",
+    "facts": [
+      "A Claude Agent SDK agent on a Mac at home, driving its own signed-in Chrome",
+      "SwiftUI and Android apps, a web app, and a Cloudflare Worker hub; nothing at home is open to the internet",
+      "Gmail bookings file themselves into trips, with a Live Activity countdown to leave",
+      "Screenshot a bug and Claude plans, mocks up and builds the fix"
+    ],
+    "tint": "#d9b56e",
+    "images": [
+      {
+        "path": "/projects/presleros/og.jpg",
+        "width": 1200,
+        "height": 630,
+        "kind": "og",
+        "alt": "PreslerOS: \"Our family, handled.\" beside an iPhone showing the agent's plan to book an anniversary dinner"
+      },
+      {
+        "path": "/projects/presleros/icon.png",
+        "width": 512,
+        "height": 512,
+        "kind": "icon",
+        "alt": "PreslerOS app icon: a cream serif P with a gold dot on walnut"
+      },
+      {
+        "path": "/projects/presleros/app-plan.jpg",
+        "width": 600,
+        "height": 1305,
+        "kind": "mobile",
+        "alt": "PreslerOS plan sheet: the agent's four-step plan to book a Friday anniversary dinner for two, waiting for Go, with \"Nothing final happens without your OK\""
+      },
+      {
+        "path": "/projects/presleros/app-asks.jpg",
+        "width": 600,
+        "height": 1305,
+        "kind": "mobile",
+        "alt": "PreslerOS: the agent asks \"Nopa has two tables for 2 on Friday. Which time works?\" with 6:30 PM and 8:45 PM"
+      },
+      {
+        "path": "/projects/presleros/app-groceries.jpg",
+        "width": 600,
+        "height": 1305,
+        "kind": "mobile",
+        "alt": "PreslerOS Groceries: \"Carts are ready\" for review above a Costco Same-Day list, each item noting how often it's bought there"
+      },
+      {
+        "path": "/projects/presleros/app-leave.jpg",
+        "width": 600,
+        "height": 1305,
+        "kind": "mobile",
+        "alt": "A PreslerOS Live Activity on the Lock Screen for UA 990 SFO to CDG: leave home in 2:04:57, with leave, airport, boarding and departure times"
+      },
+      {
+        "path": "/projects/presleros/app-today.jpg",
+        "width": 600,
+        "height": 1305,
+        "kind": "mobile",
+        "alt": "PreslerOS To-dos: \"Good morning, Noah\", three ta-duns so far, the agent needing two answers about the anniversary dinner, and overdue to-dos"
+      },
+      {
+        "path": "/projects/presleros/app-taduns.jpg",
+        "width": 600,
+        "height": 1305,
+        "kind": "mobile",
+        "alt": "PreslerOS Ta-duns: 17 things done together this week, split by who did them, 12 by the couple and 5 by the agent"
+      }
+    ],
+    "features": [
+      {
+        "title": "Hand it a to-do, get a plan",
+        "body": "Hand the agent a to-do like “book dinner for our anniversary” and it comes back with a plan. After Go it searches on its own, asks which table time works, and shows the booking once more before it confirms.",
+        "media": [
+          {
+            "src": "/projects/presleros/app-plan.jpg",
+            "frame": "none"
+          },
+          {
+            "src": "/projects/presleros/app-asks.jpg",
+            "frame": "none"
+          }
+        ]
+      },
+      {
+        "title": "Two carts, one Approve",
+        "body": "One shared grocery list. The Mac fills a Costco cart and a Safeway cart, each item where we usually buy it based on a year of order history, then waits for one Approve.",
+        "media": [
+          {
+            "src": "/projects/presleros/app-groceries.jpg",
+            "frame": "none"
+          }
+        ]
+      },
+      {
+        "title": "Trips that run themselves",
+        "body": "Booking emails from Gmail file themselves into trips. On the day, the Lock Screen counts down to when to leave for the airport, and flight changes arrive as a push.",
+        "media": [
+          {
+            "src": "/projects/presleros/app-leave.jpg",
+            "frame": "none"
+          }
+        ]
+      },
+      {
+        "title": "The morning brief, then ta-dun",
+        "body": "Each morning: what's overdue, what's left today and what the agent needs from us. Every finished to-do is a ta-dun, counted by who did it, us or the agent.",
+        "media": [
+          {
+            "src": "/projects/presleros/app-today.jpg",
+            "frame": "none"
+          },
+          {
+            "src": "/projects/presleros/app-taduns.jpg",
+            "frame": "none"
+          }
+        ]
+      }
+    ],
+    "oneLiner": "Our family's to-dos, groceries and trips, with an agent that does them."
+  },
+  {
     "slug": "semesterly",
     "name": "Semester.ly",
     "url": "https://semester.ly",

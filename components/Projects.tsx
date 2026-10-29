@@ -26,7 +26,7 @@ export function Projects({ projects, number }: { projects: Project[]; number: st
           <Reveal delay={0.15}>
             <p className="max-w-md text-[17px] leading-relaxed text-mute">
               Nights and weekends, I design, build and ship my own products end to end — a baby log, a name finder, a household watchlist,
-              the course scheduler I started in college, and a tracker-comparison lab.
+              our family operating system, the course scheduler I started in college, and a tracker-comparison lab.
             </p>
           </Reveal>
         </div>
@@ -47,13 +47,13 @@ export function Projects({ projects, number }: { projects: Project[]; number: st
 function Glance({ projects }: { projects: Project[] }) {
   return (
     <div className="mx-auto mt-16 max-w-6xl px-4 md:mt-24 md:px-6">
-      <ol className="grid gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-5">
+      <ol className="grid gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         {projects.map((p, i) => {
           const icon = p.images.find((im) => /\/(icon|logo)\./.test(im.path));
           return (
             <motion.li
               key={p.slug}
-              className={i === projects.length - 1 ? "sm:max-lg:col-span-2" : undefined}
+              className={projects.length % 2 && i === projects.length - 1 ? "sm:max-lg:col-span-2" : undefined}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "0px 0px -12% 0px" }}

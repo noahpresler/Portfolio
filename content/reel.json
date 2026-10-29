@@ -40,6 +40,14 @@
     "href": "#miaraos"
   },
   {
+    "path": "/reel/presleros-asks.jpg",
+    "width": 600,
+    "height": 360,
+    "alt": "The PreslerOS agent asks: Nopa has two tables for 2 on Friday, which time works? 6:30 PM or 8:45 PM",
+    "label": "PreslerOS · It asks, then books",
+    "href": "#presleros"
+  },
+  {
     "path": "/reel/namewise-match.jpg",
     "width": 920,
     "height": 760,
@@ -78,5 +86,13 @@
     "alt": "WeWatch Watched: a Loved shelf of posters for Love Is Blind, Harry Potter and Percy Jackson with IMDb scores",
     "label": "WeWatch · Everything you loved",
     "href": "#wewatch"
+  },
+  {
+    "path": "/reel/presleros-leave.jpg",
+    "width": 600,
+    "height": 550,
+    "alt": "Lock Screen Live Activity for UA 990 SFO to CDG: leave home in 2:04:57",
+    "label": "PreslerOS · When to leave, on the Lock Screen",
+    "href": "#presleros"
   }
 ]
