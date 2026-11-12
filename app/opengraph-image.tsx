@@ -37,7 +37,7 @@ export default function OpengraphImage() {
           <span style={{ fontFamily: "Instrument Serif Italic", color: "#e9d8b4" }}>close to people.</span>
         </div>
         <div style={{ fontSize: 26, color: "rgba(244,241,236,0.6)" }}>
-          Fitbit &amp; Pixel Watch at Google · MiaraOS · NameWise · WeWatch · PreslerOS · Semester.ly · Dual-Wear Compare
+          Fitbit &amp; Pixel Watch at Google · Miara · NameWise · WeWatch · PreslerOS · Semester.ly · Dual-Wear Compare
         </div>
       </div>
     ),

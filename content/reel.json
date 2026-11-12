@@ -1,11 +1,11 @@
 [
   {
-    "path": "/reel/miara-today-dark.jpg",
-    "width": 680,
-    "height": 485,
-    "alt": "Today screen: last feed 3h 11m ago, last diaper 19m ago, woke up 23m ago",
-    "label": "MiaraOS · Last feed, diaper and nap at a glance",
-    "href": "#miaraos"
+    "path": "/reel/miara-next-nap.jpg",
+    "width": 720,
+    "height": 520,
+    "alt": "Next nap 3:10 to 3:40 PM, her usual window beside the typical one for her age",
+    "label": "Miara · The next nap, worked out",
+    "href": "#miara"
   },
   {
     "path": "/reel/namewise-swipe.jpg",
@@ -20,8 +20,8 @@
     "width": 790,
     "height": 520,
     "alt": "Lock Screen live activity: asleep 42:18 with End sleep, and a nursing timer",
-    "label": "MiaraOS · Live Activities on the Lock Screen",
-    "href": "#miaraos"
+    "label": "Miara · Live Activities on the Lock Screen",
+    "href": "#miara"
   },
   {
     "path": "/reel/wewatch-foryou.jpg",
@@ -36,15 +36,15 @@
     "width": 1000,
     "height": 800,
     "alt": "Household members Alex, Sam, Grandma June and Rita with a feed of who logged each entry",
-    "label": "MiaraOS · Everyone on the same page",
-    "href": "#miaraos"
+    "label": "Miara · Everyone on the same page",
+    "href": "#miara"
   },
   {
-    "path": "/reel/presleros-asks.jpg",
+    "path": "/reel/presleros-today.jpg",
     "width": 600,
-    "height": 360,
-    "alt": "The PreslerOS agent asks: Nopa has two tables for 2 on Friday, which time works? 6:30 PM or 8:45 PM",
-    "label": "PreslerOS · It asks, then books",
+    "height": 462,
+    "alt": "PreslerOS Today: \"Fog till 10. Paris tonight; nothing to do before noon\" over a drawn street",
+    "label": "PreslerOS · The day, drawn",
     "href": "#presleros"
   },
   {
@@ -56,12 +56,12 @@
     "href": "#namewise"
   },
   {
-    "path": "/projects/miaraos/crop-first-foods.jpg",
-    "width": 1050,
-    "height": 775,
-    "alt": "Rainbow of first foods: 27 of 100 foods with allergen counts",
-    "label": "MiaraOS · A rainbow of firsts",
-    "href": "#miaraos"
+    "path": "/reel/miara-solids.jpg",
+    "width": 720,
+    "height": 470,
+    "alt": "18 of 100 first foods drawn as a rainbow, 7 of 7 food groups, 9 of 9 allergens",
+    "label": "Miara · A rainbow of firsts",
+    "href": "#miara"
   },
   {
     "path": "/reel/namewise-style.jpg",
@@ -72,12 +72,20 @@
     "href": "#namewise"
   },
   {
-    "path": "/reel/miara-totals-dark.jpg",
-    "width": 680,
-    "height": 335,
-    "alt": "Today so far: 8.5 oz fed, 4 diapers, 8h 21m sleep against typical ranges",
-    "label": "MiaraOS · Today so far",
-    "href": "#miaraos"
+    "path": "/reel/presleros-holidays.jpg",
+    "width": 600,
+    "height": 498,
+    "alt": "PreslerOS Holidays: 9 days to Asha's birthday, 1 of 2 gifts bought",
+    "label": "PreslerOS · Birthdays, counted down",
+    "href": "#presleros"
+  },
+  {
+    "path": "/reel/miara-insight.jpg",
+    "width": 720,
+    "height": 560,
+    "alt": "Insight card: Miara's longest stretch yet, 6h 35m",
+    "label": "Miara · Patterns from your own log",
+    "href": "#miara"
   },
   {
     "path": "/reel/wewatch-watched.jpg",

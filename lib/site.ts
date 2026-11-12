@@ -3,9 +3,9 @@ export const site = {
   url: "https://presler.me",
   title: "Noah Presler — Product Leader for Fitbit & Pixel Watch at Google",
   summary:
-    "Product Leader · Builder · Father. PM Lead for Fitbit & Pixel Watch at Google, and maker of MiaraOS, NameWise, WeWatch and PreslerOS.",
+    "Product Leader · Builder · Father. PM Lead for Fitbit & Pixel Watch at Google, and maker of Miara, NameWise, WeWatch and PreslerOS.",
   description:
-    "Noah Presler is a product leader, builder and father. As PM Lead for Fitbit and Pixel Watch devices at Google he led Pixel Watch 3, 4 and 5, Fitbit Air, Fitbit Edge, Sense 2 and Versa 4 — and builds MiaraOS, NameWise, WeWatch, PreslerOS, Semester.ly and Fitbit Dual-Wear Compare on his own time.",
+    "Noah Presler is a product leader, builder and father. As PM Lead for Fitbit and Pixel Watch devices at Google he led Pixel Watch 3, 4 and 5, Fitbit Air, Fitbit Edge, Sense 2 and Versa 4 — and builds Miara, NameWise, WeWatch, PreslerOS, Semester.ly and Fitbit Dual-Wear Compare on his own time.",
   jobTitle: "PM Lead, Fitbit & Pixel Watch",
   employer: { name: "Google", url: "https://about.google" },
   knowsAbout: [

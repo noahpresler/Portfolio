@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     "Pixel Watch 5",
     "Fitbit Air",
     "Fitbit Edge",
-    "MiaraOS",
+    "Miara",
     "NameWise",
     "WeWatch",
     "PreslerOS",

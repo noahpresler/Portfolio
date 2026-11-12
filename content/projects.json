@@ -1,83 +1,126 @@
 [
   {
-    "slug": "miaraos",
-    "name": "MiaraOS",
-    "url": "https://miara.presler.me",
+    "slug": "miara",
+    "name": "Miara",
+    "url": "https://getmiara.com",
     "year": 2026,
-    "platform": "iOS · Android · Web",
-    "tagline": "The little things, beautifully kept.",
-    "description": "A calm, private baby-care log for everyone who cares for your baby. Feeds, sleep, diapers, growth and first foods take a tap, or a sentence to Siri, Claude, ChatGPT or Gemini. Your partner sees it the moment it’s saved.",
+    "platform": "iOS · Android beta",
+    "tagline": "Know what your baby needs next.",
+    "description": "A calm baby tracker that shows the next bottle and the next nap before you need them. Log in one tap or by voice, and everyone who looks after your baby sees the same log. Free, with no ads and nothing to buy.",
     "facts": [
-      "Native iOS and Android apps with Live Activities and widgets",
-      "Conversational logging through Siri and a remote MCP server",
-      "Shared households with roles for parents and caregivers"
+      "Next nap and feed worked out from the last 10 days of your own log, on the Lock Screen",
+      "Logging and questions through Siri, and Claude, ChatGPT and Gemini over a remote MCP server",
+      "Shared households with roles for parents, nannies and grandparents",
+      "Imports your history from Huckleberry and Nara Baby, undone in one tap"
     ],
     "tint": "#9fae8c",
     "images": [
       {
-        "path": "/projects/miaraos/hero-devices.jpg",
-        "width": 2880,
-        "height": 1620,
+        "path": "/projects/miara/og.jpg",
+        "width": 1200,
+        "height": 630,
         "kind": "og",
-        "alt": "Three iPhones showing the MiaraOS Trends, Today and Timeline screens under the headline \"Every feed, diaper and nap, shared.\""
+        "alt": "Miara: know what your baby needs next"
       },
       {
-        "path": "/projects/miaraos/icon.png",
+        "path": "/projects/miara/icon.png",
         "width": 512,
         "height": 512,
         "kind": "icon",
-        "alt": "MiaraOS app icon: a serif M with a clay dot on cream"
+        "alt": "Miara app icon"
+      },
+      {
+        "path": "/projects/miara/today-dark.jpg",
+        "width": 720,
+        "height": 1566,
+        "kind": "mobile",
+        "alt": "Miara's Today screen in dark mode: one-tap buttons for bottle, nurse, pump, diaper and sleep, a morning insight card, and the next bottle and nap"
+      },
+      {
+        "path": "/projects/miara/forecast-why-dark.jpg",
+        "width": 720,
+        "height": 1566,
+        "kind": "mobile",
+        "alt": "The next nap in detail: 3:10 to 3:40 PM, her usual window beside the typical one for her age, then bedtime, with the finding that nights ran 35 minutes shorter after a late last nap"
+      },
+      {
+        "path": "/projects/miara/log-dark.jpg",
+        "width": 720,
+        "height": 1566,
+        "kind": "mobile",
+        "alt": "The bottle sheet: 3.5 oz picked, formula, and the time already filled in"
+      },
+      {
+        "path": "/projects/miara/insights-dark.jpg",
+        "width": 720,
+        "height": 1566,
+        "kind": "mobile",
+        "alt": "Insights: Miara's longest stretch yet, 6h 35m, and a new morning brief about her daily rhythm, with what the AAP says about routines"
+      },
+      {
+        "path": "/projects/miara/finding-dark.jpg",
+        "width": 720,
+        "height": 1566,
+        "kind": "mobile",
+        "alt": "Insights: nights by when the last nap ended, 35 minutes shorter on days with a late last nap, from 14 nights"
+      },
+      {
+        "path": "/projects/miara/solids-dark.jpg",
+        "width": 720,
+        "height": 1566,
+        "kind": "mobile",
+        "alt": "Solids: 18 of 100 first foods drawn as a rainbow, all 7 food groups and 9 of 9 allergens"
+      },
+      {
+        "path": "/projects/miara/health-dark.jpg",
+        "width": 720,
+        "height": 1566,
+        "kind": "mobile",
+        "alt": "Growth: 13 lb 9 oz at the 3 month weigh-in, on the WHO growth chart"
+      },
+      {
+        "path": "/projects/miara/book5-cover-dark.jpg",
+        "width": 720,
+        "height": 1559,
+        "kind": "mobile",
+        "alt": "The cover of a real month book: Month five, a baby on a play mat beside a wooden sign that says five"
       },
       {
         "path": "/projects/miaraos/rev-together.jpg",
         "width": 1000,
         "height": 885,
         "kind": "crop",
-        "alt": "A MiaraOS household of two parents, a caregiver and a viewer, above a feed of entries showing who logged or edited each one, including a bottle logged via Claude"
-      },
-      {
-        "path": "/projects/miaraos/crop-live-activity.jpg",
-        "width": 1050,
-        "height": 970,
-        "kind": "crop",
-        "alt": "MiaraOS Lock Screen live activities for a nap timer and a nursing session"
-      },
-      {
-        "path": "/projects/miaraos/rev-logging-dark.jpg",
-        "width": 1206,
-        "height": 1230,
-        "kind": "crop",
-        "alt": "MiaraOS in dark mode: the diaper sheet with one-tap Wet, Dirty and Mixed buttons and the time filled in, over a running sleep timer"
-      },
-      {
-        "path": "/projects/miaraos/rev-today-dark.jpg",
-        "width": 680,
-        "height": 1140,
-        "kind": "crop",
-        "alt": "The MiaraOS Today screen in dark mode: time since the last feed, diaper and wake-up, with today's totals beside the typical range for age"
-      },
-      {
-        "path": "/projects/miaraos/rev-timeline-dark.jpg",
-        "width": 1206,
-        "height": 2022,
-        "kind": "crop",
-        "alt": "The MiaraOS day timeline in dark mode, laying out a night of sleep, a 3:19 AM bottle and diaper changes hour by hour"
+        "alt": "A Miara household of two parents, a caregiver and a viewer, above a feed of entries showing who logged or edited each one, including a bottle logged via Claude"
       }
     ],
     "features": [
       {
-        "title": "One tap, then back to bed",
-        "body": "Diapers take a single tap; bottles, nursing and sleep take a few, with the time already filled in. Or just say “log a 5 oz bottle.”",
+        "title": "Next nap, next bottle",
+        "body": "From the last 10 days of the log, Miara works out when the next nap is likely and when the next feed usually comes, and shows the window beside what’s typical for the age. A heads-up lands on the Lock Screen 15 minutes ahead.",
         "media": [
           {
-            "src": "/projects/miaraos/rev-logging-dark.jpg",
-            "frame": "none"
+            "src": "/projects/miara/today-dark.jpg",
+            "frame": "phone"
+          },
+          {
+            "src": "/projects/miara/forecast-why-dark.jpg",
+            "frame": "phone"
+          }
+        ]
+      },
+      {
+        "title": "One tap, or just say it",
+        "body": "Diapers take one tap. A bottle starts at your usual amount and the current time, so you only change what’s different. Or tell Siri, Claude, ChatGPT or Gemini, which can answer from the log too.",
+        "media": [
+          {
+            "src": "/projects/miara/log-dark.jpg",
+            "frame": "phone"
           }
         ]
       },
       {
         "title": "Everyone in sync at handoff",
-        "body": "Invite a partner, grandparent or nanny. The night shift sees what the day shift logged the moment it’s saved, and every entry shows who added or changed it.",
+        "body": "Invite a partner, grandparent or nanny. Whoever has the baby logs it, and everyone else sees it right away, with who added or changed each entry.",
         "media": [
           {
             "src": "/projects/miaraos/rev-together.jpg",
@@ -86,31 +129,45 @@
         ]
       },
       {
-        "title": "The nap keeps time",
-        "body": "Sleep and nursing timers live on the Lock Screen and in the Dynamic Island. Whoever is up can end them from their own phone.",
+        "title": "The patterns you’re too tired to notice",
+        "body": "Miara reads the whole log, so nights that ran 35 minutes shorter after a late last nap show up without anyone remembering last Tuesday. Each finding comes with what the AAP and CDC say is typical.",
         "media": [
           {
-            "src": "/projects/miaraos/crop-live-activity.jpg",
-            "frame": "none"
+            "src": "/projects/miara/insights-dark.jpg",
+            "frame": "phone"
+          },
+          {
+            "src": "/projects/miara/finding-dark.jpg",
+            "frame": "phone"
           }
         ]
       },
       {
-        "title": "Answers at 3 AM",
-        "body": "Today shows how long since the last feed, diaper and sleep, beside the typical range for age. The timeline lays out the whole night, hour by hour.",
+        "title": "First foods, growth and the doctor",
+        "body": "Count toward 100 first foods with the nine allergens in view, and a flag when a symptom keeps following one food. Weigh-ins land on WHO growth charts beside medicines and questions for the doctor.",
         "media": [
           {
-            "src": "/projects/miaraos/rev-today-dark.jpg",
-            "frame": "none"
+            "src": "/projects/miara/solids-dark.jpg",
+            "frame": "phone"
           },
           {
-            "src": "/projects/miaraos/rev-timeline-dark.jpg",
-            "frame": "none"
+            "src": "/projects/miara/health-dark.jpg",
+            "frame": "phone"
+          }
+        ]
+      },
+      {
+        "title": "A book for every month",
+        "body": "Say what happened in a line and add a photo. Each month, Miara gathers the memories and first tastes into a book. This one is real, from our own family.",
+        "media": [
+          {
+            "src": "/projects/miara/book5-cover-dark.jpg",
+            "frame": "phone"
           }
         ]
       }
     ],
-    "oneLiner": "A calm baby log the whole household shares, in a tap."
+    "oneLiner": "A free baby tracker that knows the next nap and feed, shared by the whole household."
   },
   {
     "slug": "namewise",
@@ -329,12 +386,12 @@
     "year": 2026,
     "platform": "iOS · Android · Web",
     "tagline": "Our family, handled.",
-    "description": "Our family operating system: shared to-dos, groceries and trips, and a Mac at home that actually does them. It books the table, fills the carts and watches the flights, shows a plan, waits for Go, and asks again before it pays, books or sends anything. Built for one household, ours.",
+    "description": "Our family operating system: to-dos, groceries, trips and holidays, and a Mac at home that actually does them. Hand it a to-do and it comes back with a plan, then books the table, fills the carts or watches the flights, asking again before it pays, books or sends anything. Talk to it, or just chat. Built for one household, ours.",
     "facts": [
       "A Claude Agent SDK agent on a Mac at home, driving its own signed-in Chrome",
+      "Every to-do gets its own chat with the agent, and Talk makes it a spoken conversation",
       "SwiftUI and Android apps, a web app, and a Cloudflare Worker hub; nothing at home is open to the internet",
-      "Gmail bookings file themselves into trips, with a Live Activity countdown to leave",
-      "Screenshot a bug and Claude plans, mocks up and builds the fix"
+      "Gmail bookings file themselves into trips, with a Live Activity countdown to leave"
     ],
     "tint": "#d9b56e",
     "images": [
@@ -353,25 +410,46 @@
         "alt": "PreslerOS app icon: a cream serif P with a gold dot on walnut"
       },
       {
-        "path": "/projects/presleros/app-plan.jpg",
+        "path": "/projects/presleros/v2-today.jpg",
         "width": 600,
-        "height": 1305,
+        "height": 1304,
         "kind": "mobile",
-        "alt": "PreslerOS plan sheet: the agent's four-step plan to book a Friday anniversary dinner for two, waiting for Go, with \"Nothing final happens without your OK\""
+        "alt": "PreslerOS Today: Thursday the 12th, 54° and foggy, \"Fog till 10. Paris tonight; nothing to do before noon\" over a drawn San Francisco street, the day's timeline, and a Needs you card to review the grocery carts"
       },
       {
-        "path": "/projects/presleros/app-asks.jpg",
+        "path": "/projects/presleros/v2-plan.jpg",
         "width": 600,
-        "height": 1305,
+        "height": 1304,
         "kind": "mobile",
-        "alt": "PreslerOS: the agent asks \"Nopa has two tables for 2 on Friday. Which time works?\" with 6:30 PM and 8:45 PM"
+        "alt": "PreslerOS plan sheet: the agent's three-step plan to book an anniversary dinner for two on Friday, waiting for Go, with \"Nothing final happens without your OK\""
       },
       {
-        "path": "/projects/presleros/app-groceries.jpg",
+        "path": "/projects/presleros/v2-agent.jpg",
         "width": 600,
-        "height": 1305,
+        "height": 1304,
         "kind": "mobile",
-        "alt": "PreslerOS Groceries: \"Carts are ready\" for review above a Costco Same-Day list, each item noting how often it's bought there"
+        "alt": "The to-do's own chat: the agent checked Aetna's directory, found Bright Smiles Pediatric, and asks Tue 9:30 or Thu 10:00 with tappable answers"
+      },
+      {
+        "path": "/projects/presleros/v2-chats.jpg",
+        "width": 600,
+        "height": 1304,
+        "kind": "mobile",
+        "alt": "PreslerOS Chats: a chat per to-do, each marked when it needs an answer or has something to look over"
+      },
+      {
+        "path": "/projects/presleros/v2-groceries.jpg",
+        "width": 600,
+        "height": 1304,
+        "kind": "mobile",
+        "alt": "PreslerOS Groceries: 12 on the list across Costco and Safeway, about $121, with both carts ready for review"
+      },
+      {
+        "path": "/projects/presleros/v2-travel.jpg",
+        "width": 600,
+        "height": 1304,
+        "kind": "mobile",
+        "alt": "PreslerOS Travel: a Paris trip with UA 990 SFO to CDG on time, gate, seats and leave-by 3:00 PM, and Linda Presler's visit landing 12 minutes late with Who's picking up?"
       },
       {
         "path": "/projects/presleros/app-leave.jpg",
@@ -381,32 +459,35 @@
         "alt": "A PreslerOS Live Activity on the Lock Screen for UA 990 SFO to CDG: leave home in 2:04:57, with leave, airport, boarding and departure times"
       },
       {
-        "path": "/projects/presleros/app-today.jpg",
+        "path": "/projects/presleros/v2-holidays.jpg",
         "width": 600,
-        "height": 1305,
+        "height": 1304,
         "kind": "mobile",
-        "alt": "PreslerOS To-dos: \"Good morning, Noah\", three ta-duns so far, the agent needing two answers about the anniversary dinner, and overdue to-dos"
-      },
-      {
-        "path": "/projects/presleros/app-taduns.jpg",
-        "width": 600,
-        "height": 1305,
-        "kind": "mobile",
-        "alt": "PreslerOS Ta-duns: 17 things done together this week, split by who did them, 12 by the couple and 5 by the agent"
+        "alt": "PreslerOS Holidays: 9 days to Asha's birthday with 1 of 2 gifts bought, the people on it, and Priya's birthday and Diwali coming up"
       }
     ],
     "features": [
       {
-        "title": "Hand it a to-do, get a plan",
-        "body": "Hand the agent a to-do like “book dinner for our anniversary” and it comes back with a plan. After Go it searches on its own, asks which table time works, and shows the booking once more before it confirms.",
+        "title": "The day, drawn",
+        "body": "Today opens on our street under today's sky, with one line on what matters: fog till 10, Paris tonight. Below it, only what's left, and the few things that need us.",
         "media": [
           {
-            "src": "/projects/presleros/app-plan.jpg",
-            "frame": "none"
+            "src": "/projects/presleros/v2-today.jpg",
+            "frame": "phone"
+          }
+        ]
+      },
+      {
+        "title": "Hand it a to-do, get a plan",
+        "body": "Hand the agent a to-do and it comes back with a plan. After Go, it works in that to-do's own chat, asks when it needs a choice, and shows the booking once more before it confirms.",
+        "media": [
+          {
+            "src": "/projects/presleros/v2-plan.jpg",
+            "frame": "phone"
           },
           {
-            "src": "/projects/presleros/app-asks.jpg",
-            "frame": "none"
+            "src": "/projects/presleros/v2-agent.jpg",
+            "frame": "phone"
           }
         ]
       },
@@ -415,37 +496,37 @@
         "body": "One shared grocery list. The Mac fills a Costco cart and a Safeway cart, each item where we usually buy it based on a year of order history, then waits for one Approve.",
         "media": [
           {
-            "src": "/projects/presleros/app-groceries.jpg",
-            "frame": "none"
+            "src": "/projects/presleros/v2-groceries.jpg",
+            "frame": "phone"
           }
         ]
       },
       {
         "title": "Trips that run themselves",
-        "body": "Booking emails from Gmail file themselves into trips. On the day, the Lock Screen counts down to when to leave for the airport, and flight changes arrive as a push.",
+        "body": "Booking emails from Gmail file themselves into trips, family visits included. On the day, the Lock Screen counts down to when to leave, and flight changes arrive as a push.",
         "media": [
           {
+            "src": "/projects/presleros/v2-travel.jpg",
+            "frame": "phone"
+          },
+          {
             "src": "/projects/presleros/app-leave.jpg",
-            "frame": "none"
+            "frame": "phone"
           }
         ]
       },
       {
-        "title": "The morning brief, then ta-dun",
-        "body": "Each morning: what's overdue, what's left today and what the agent needs from us. Every finished to-do is a ta-dun, counted by who did it, us or the agent.",
+        "title": "Birthdays and holidays, handled",
+        "body": "Birthdays, anniversaries and holidays count down with who's on them and what's already bought. The agent suggests gifts, and a gift for one of us stays hidden on their phone.",
         "media": [
           {
-            "src": "/projects/presleros/app-today.jpg",
-            "frame": "none"
-          },
-          {
-            "src": "/projects/presleros/app-taduns.jpg",
-            "frame": "none"
+            "src": "/projects/presleros/v2-holidays.jpg",
+            "frame": "phone"
           }
         ]
       }
     ],
-    "oneLiner": "Our family's to-dos, groceries and trips, with an agent that does them."
+    "oneLiner": "Our family's to-dos, groceries, trips and holidays, with an agent that does them."
   },
   {
     "slug": "semesterly",
