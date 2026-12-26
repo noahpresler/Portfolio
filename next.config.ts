@@ -12,6 +12,18 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async rewrites() {
+    return [
+      {
+        source: "/christmasinjune",
+        destination: "https://christmas-in-june.vercel.app/christmasinjune/index.html",
+      },
+      {
+        source: "/christmasinjune/:path*",
+        destination: "https://christmas-in-june.vercel.app/christmasinjune/:path*",
+      },
+    ];
+  },
 };
 
 export default nextConfig;
