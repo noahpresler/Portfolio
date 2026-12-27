@@ -236,7 +236,7 @@ body:has(.nn-page) .grain {
 .nn-scroll-track {
   position: relative;
   background: linear-gradient(180deg, #f5f5f7 0%, #fbfbfd 100%);
-  height: 310vh;
+  height: 260vh;
 }
 
 .nn-sticky-viewport {
@@ -589,12 +589,29 @@ body:has(.nn-page) .grain {
 
 .nn-chapter-btn {
   text-align: left;
-  padding: 12px 14px;
+  padding: 12px 14px 14px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.72);
   border: 0.5px solid var(--nn-hairline);
   cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  position: relative;
+  overflow: hidden;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.nn-chap-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: rgba(0, 102, 204, 0.1);
+}
+
+.nn-chap-progress-fill {
+  height: 100%;
+  background: var(--nn-blue);
+  transform-origin: left center;
 }
 
 .nn-chapter-btn:hover {
@@ -796,9 +813,125 @@ body:has(.nn-page) .grain {
   background: rgba(255, 255, 255, 0.22);
 }
 
-/* Mobile Interactive Card (shown cleanly on < 768px instead of sticky 340vh desktop track) */
+/* Mobile Interactive MacBook Pro Stage (< 768px) */
 .nn-mobile-stage {
   display: none;
+}
+
+.nn-mob-mbp-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nn-mob-mbp-lid {
+  width: 100%;
+  background: #0b0b0d;
+  border-radius: 14px 14px 4px 4px;
+  padding: 6px 6px 8px;
+  border: 1.5px solid #3a3a3e;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  position: relative;
+}
+
+.nn-mob-mbp-screen {
+  width: 100%;
+  aspect-ratio: 16 / 10.6;
+  border-radius: 8px 8px 2px 2px;
+  overflow: hidden;
+  position: relative;
+  background-image: url("/nanit-notch/macos-wallpaper.jpg");
+  background-size: cover;
+  background-position: center 42%;
+  user-select: none;
+}
+
+.nn-mob-mbp-base {
+  width: 105%;
+  height: 10px;
+  background: linear-gradient(180deg, #626268 0%, #3d3d42 42%, #1d1d20 100%);
+  border-radius: 2px 2px 9px 9px;
+  position: relative;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+.nn-mob-mbp-base::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 3.5px;
+  border-radius: 0 0 4px 4px;
+  background: #1b1b1e;
+  box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.16);
+}
+
+.nn-mob-menubar {
+  height: 18px;
+  padding: 0 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(16, 20, 28, 0.4);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  font-size: 8.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+  position: relative;
+  z-index: 4;
+}
+
+.nn-mob-hw-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 66px;
+  height: 18px;
+  background: #000000;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.nn-mob-hw-cam {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2d4a68 0%, #0e1724 55%, #05070a 100%);
+}
+
+.nn-mob-dock {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  border: 0.5px solid rgba(255, 255, 255, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.nn-mob-dock-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 3.5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 0.5px 0 rgba(255, 255, 255, 0.4);
 }
 
 /* Footer */
@@ -864,22 +997,27 @@ body:has(.nn-page) .grain {
     display: none;
   }
   .nn-hero {
-    padding: 26px 0 22px;
+    padding: 20px 0 18px;
   }
   .nn-h1 {
-    font-size: clamp(30px, 8.5vw, 38px);
+    font-size: clamp(28px, 8vw, 35px);
   }
   .nn-sub {
-    font-size: 15.5px;
-    margin-top: 12px;
+    font-size: 15px;
+    margin-top: 10px;
   }
   .nn-cta-row {
-    flex-direction: column;
-    align-items: stretch;
-    margin-top: 18px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: nowrap;
   }
   .nn-cta-row .nn-btn {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    padding: 0 12px;
+    font-size: 13.5px;
   }
   .nn-scroll-track {
     display: none;
