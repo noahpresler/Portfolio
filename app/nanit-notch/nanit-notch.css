@@ -24,6 +24,7 @@ body:has(.nn-page) .grain {
   --nn-teal: #5ac8fa;
   --nn-amber: #ff9f0a;
   --nn-coral: #ff5147;
+  --nn-coral-text: #c90014;
   --nn-green: #30d158;
   --nn-sf-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", var(--font-geist), sans-serif;
   --nn-sf-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", var(--font-geist), sans-serif;
@@ -168,6 +169,12 @@ body:has(.nn-page) .grain {
   box-shadow: 0 6px 18px rgba(0, 102, 204, 0.3);
 }
 
+.nn-btn-primary.is-done,
+.nn-btn-primary.is-done:hover {
+  background: #1d1d1f;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
 .nn-btn-glass {
   color: var(--nn-ink);
   background: rgba(255, 255, 255, 0.84);
@@ -182,7 +189,8 @@ body:has(.nn-page) .grain {
 
 /* Focus rings */
 .nn-page a:focus-visible,
-.nn-page button:focus-visible {
+.nn-page button:focus-visible,
+.nn-page input:focus-visible {
   outline: 2px solid var(--nn-blue);
   outline-offset: 2px;
 }
@@ -230,6 +238,48 @@ body:has(.nn-page) .grain {
   font-size: 12.5px;
   color: var(--nn-ink-2);
   letter-spacing: -0.005em;
+}
+
+.nn-hero-meta.is-success {
+  color: var(--nn-ink);
+  font-weight: 500;
+}
+
+.nn-hero-meta.is-error {
+  color: var(--nn-coral-text);
+  font-weight: 500;
+}
+
+.nn-manual-copy {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: 44px;
+  margin: 8px auto 0;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: #ffffff;
+  color: var(--nn-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.nn-quiet-link {
+  width: 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--nn-blue-text);
+  text-decoration: none;
+}
+
+.nn-quiet-link:hover {
+  text-decoration: underline;
 }
 
 /* Sticky Space Black MacBook Pro Scroll Stage */
@@ -1118,6 +1168,7 @@ body:has(.nn-page) .grain {
   .nn-cta-row .nn-btn {
     flex: 1;
     min-width: 0;
+    gap: 6px;
     padding: 0 12px;
     font-size: 13.5px;
   }
@@ -1148,6 +1199,15 @@ body:has(.nn-page) .grain {
     align-self: flex-start;
     height: 36px;
     padding: 0 16px;
+  }
+}
+
+@media (max-width: 359px) {
+  .nn-cta-row {
+    flex-wrap: wrap;
+  }
+  .nn-cta-row .nn-btn {
+    flex: 1 1 100%;
   }
 }
 

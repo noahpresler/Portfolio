@@ -66,11 +66,73 @@ const CHAPTERS: ChapterMeta[] = [
 
 const DMG_URL =
   "https://github.com/noahpresler/nanit-bridge/releases/latest/download/NanitMac.dmg";
+const PAGE_URL = "https://presler.me/nanit-notch";
 const REPO_URL = "https://github.com/noahpresler/nanit-bridge";
 const AGENT_PROMPT =
   "Install and set up Nanit Notch and nanit-bridge from https://github.com/noahpresler/nanit-bridge using its skills/nanit-setup/SKILL.md guide.";
 const PAIR_COMMAND =
   "python bridge.py pair --remote https://bridge.your-tailnet.ts.net:8443";
+
+type ClientEnv = "mac" | "ios-share" | "share" | "non-mac";
+
+function ShareIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
+      <path d="M8 10.5V2.5M5 5.2L8 2.2l3 3" />
+      <path d="M3.5 8.5v4a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5v-4" />
+    </svg>
+  );
+}
+
+function CopyIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
+      <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.5" />
+      <path d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="#30d158"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
+      <path d="M3.5 8.5l3 3 6-6.5" />
+    </svg>
+  );
+}
 
 function DockIcons() {
   return (
@@ -171,20 +233,30 @@ export function NanitNotchExperience() {
   const [cryingCanceled, setCryingCanceled] = useState(false);
   const [countdown, setCountdown] = useState(3);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyFailedId, setCopyFailedId] = useState<string | null>(null);
   const [showAgentSheet, setShowAgentSheet] = useState(false);
   const manualOverrideUntil = useRef<number>(0);
   const mobileOverrideUntil = useRef<number>(0);
+  const copyTimerRef = useRef<number | null>(null);
 
-  // SSR-safe non-Mac detection (iPhone/iPad/Windows visitors get Copy install link)
-  const isNonMac = useSyncExternalStore(
+  // SSR-safe platform + Web Share detection (non-Mac visitors get Send to Mac / Copy Mac link)
+  const clientEnv = useSyncExternalStore<ClientEnv>(
     () => () => {},
     () => {
       const ua = navigator.userAgent || "";
-      const isMac = /Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad|iPod/i.test(ua);
-      return !isMac;
+      const isIPadOS = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || isIPadOS;
+      const isMac = /Macintosh|Mac OS X/i.test(ua) && !isIOS;
+      if (isMac) return "mac";
+      const canShare = typeof navigator.share === "function";
+      if (canShare) return isIOS ? "ios-share" : "share";
+      return "non-mac";
     },
-    () => false
+    () => "mac"
   );
+  const isNonMac = clientEnv !== "mac";
+  const canNativeShare = clientEnv === "ios-share" || clientEnv === "share";
+  const isIOSShare = clientEnv === "ios-share";
 
   // Scroll-driven chapter transitions on desktop sticky MacBook Pro
   const { scrollYProgress } = useScroll({
@@ -351,14 +423,42 @@ export function NanitNotchExperience() {
     }
   };
 
-  const copyText = async (id: string, value: string) => {
+  const copyText = async (id: string, value: string): Promise<boolean> => {
+    setCopyFailedId((curr) => (curr === id ? null : curr));
     try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
       await navigator.clipboard.writeText(value);
       setCopiedId(id);
-      window.setTimeout(() => setCopiedId((curr) => (curr === id ? null : curr)), 2200);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedId((curr) => (curr === id ? null : curr));
+      }, 2500);
+      return true;
     } catch {
-      setCopiedId(id);
+      setCopiedId((curr) => (curr === id ? null : curr));
+      setCopyFailedId(id);
+      return false;
     }
+  };
+
+  const handleSendToMac = async (id: "hero-link" | "setup-link") => {
+    if (canNativeShare) {
+      try {
+        await navigator.share({
+          title: "Nanit Notch for Mac",
+          text: "Open on your Mac to download Nanit Notch",
+          url: PAGE_URL,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+      }
+    }
+    await copyText(id, PAGE_URL);
   };
 
   const springTransition = prefersReducedMotion
@@ -422,10 +522,25 @@ export function NanitNotchExperience() {
                   <>
                     <button
                       type="button"
-                      className="nn-btn nn-btn-primary"
-                      onClick={() => copyText("hero-link", "https://presler.me/nanit-notch")}
+                      className={`nn-btn nn-btn-primary${copiedId === "hero-link" ? " is-done" : ""}`}
+                      onClick={() => handleSendToMac("hero-link")}
                     >
-                      {copiedId === "hero-link" ? "Copied install link" : "Copy install link"}
+                      {copiedId === "hero-link" ? (
+                        <>
+                          <CheckIcon />
+                          <span>Link copied</span>
+                        </>
+                      ) : canNativeShare ? (
+                        <>
+                          <ShareIcon />
+                          <span>Send to Mac</span>
+                        </>
+                      ) : (
+                        <>
+                          <CopyIcon />
+                          <span>Copy Mac link</span>
+                        </>
+                      )}
                     </button>
                     <a
                       href={REPO_URL}
@@ -452,11 +567,50 @@ export function NanitNotchExperience() {
                 )}
               </div>
 
-              <p className="nn-hero-meta">
-                {isNonMac
-                  ? "Built for Apple Silicon & Intel Macs · macOS 14+"
-                  : "macOS 14+ · Universal Apple Silicon & Intel · Auto-updates via Sparkle"}
-              </p>
+              {isNonMac ? (
+                <>
+                  <p
+                    className={`nn-hero-meta${
+                      copiedId === "hero-link"
+                        ? " is-success"
+                        : copyFailedId === "hero-link"
+                        ? " is-error"
+                        : ""
+                    }`}
+                    role={
+                      copiedId === "hero-link" || copyFailedId === "hero-link"
+                        ? "status"
+                        : undefined
+                    }
+                    aria-live="polite"
+                  >
+                    {copiedId === "hero-link"
+                      ? "Copied — open presler.me/nanit-notch on your Mac"
+                      : copyFailedId === "hero-link"
+                      ? "Clipboard blocked — tap to copy:"
+                      : isIOSShare
+                      ? "macOS 14+ · AirDrop or share to your Mac"
+                      : canNativeShare
+                      ? "macOS 14+ · Share to open on your Mac"
+                      : "macOS 14+ · Open on your Mac to download"}
+                  </p>
+                  {copyFailedId === "hero-link" && (
+                    <input
+                      type="text"
+                      readOnly
+                      value={PAGE_URL}
+                      aria-label="Nanit Notch page link"
+                      className="nn-manual-copy"
+                      onClick={(e) => e.currentTarget.select()}
+                      onFocus={(e) => e.currentTarget.select()}
+                    />
+                  )}
+                </>
+              ) : (
+                <p className="nn-hero-meta">
+                  macOS 14+ · Universal Apple Silicon &amp; Intel · Auto-updates via Sparkle
+                </p>
+              )}
             </motion.div>
           </div>
         </section>
@@ -1762,17 +1916,78 @@ export function NanitNotchExperience() {
                     </button>
                   </div>
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                    <a href={DMG_URL} className="nn-btn nn-btn-primary">
-                      Download NanitMac.dmg
-                    </a>
-                    <a
-                      href={`${REPO_URL}/releases/latest`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="nn-btn nn-btn-glass"
-                    >
-                      Release notes
-                    </a>
+                    {isNonMac ? (
+                      <>
+                        <button
+                          type="button"
+                          className={`nn-btn nn-btn-primary${copiedId === "setup-link" ? " is-done" : ""}`}
+                          onClick={() => handleSendToMac("setup-link")}
+                        >
+                          {copiedId === "setup-link" ? (
+                            <>
+                              <CheckIcon />
+                              <span>Link copied</span>
+                            </>
+                          ) : canNativeShare ? (
+                            <>
+                              <ShareIcon />
+                              <span>Send to Mac</span>
+                            </>
+                          ) : (
+                            <>
+                              <CopyIcon />
+                              <span>Copy Mac link</span>
+                            </>
+                          )}
+                        </button>
+                        <a
+                          href={`${REPO_URL}/releases/latest`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="nn-btn nn-btn-glass"
+                        >
+                          Release notes
+                        </a>
+                        {copiedId === "setup-link" && (
+                          <p className="nn-hero-meta is-success" role="status" aria-live="polite" style={{ width: "100%", marginTop: 2, textAlign: "center" }}>
+                            Copied — open presler.me/nanit-notch on your Mac
+                          </p>
+                        )}
+                        {copyFailedId === "setup-link" && (
+                          <div style={{ width: "100%", textAlign: "center" }}>
+                            <p className="nn-hero-meta is-error" role="status" aria-live="polite" style={{ marginTop: 2 }}>
+                              Clipboard blocked — tap to copy:
+                            </p>
+                            <input
+                              type="text"
+                              readOnly
+                              value={PAGE_URL}
+                              aria-label="Nanit Notch page link"
+                              className="nn-manual-copy"
+                              onClick={(e) => e.currentTarget.select()}
+                              onFocus={(e) => e.currentTarget.select()}
+                            />
+                          </div>
+                        )}
+                        <a href={DMG_URL} className="nn-quiet-link">
+                          Download NanitMac.dmg anyway
+                        </a>
+                      </>
+                    ) : (
+                      <>
+                        <a href={DMG_URL} className="nn-btn nn-btn-primary">
+                          Download NanitMac.dmg
+                        </a>
+                        <a
+                          href={`${REPO_URL}/releases/latest`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="nn-btn nn-btn-glass"
+                        >
+                          Release notes
+                        </a>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
