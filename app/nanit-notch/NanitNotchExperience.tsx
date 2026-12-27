@@ -65,7 +65,7 @@ const CHAPTERS: ChapterMeta[] = [
 ];
 
 const DMG_URL =
-  "https://github.com/noahpresler/nanit-bridge/releases/latest/download/NanitMac.dmg";
+  "https://github.com/noahpresler/nanit-bridge/releases/latest/download/NanitNotch.dmg";
 const PAGE_URL = "https://presler.me/nanit-notch";
 const REPO_URL = "https://github.com/noahpresler/nanit-bridge";
 const AGENT_PROMPT =
@@ -2048,13 +2048,13 @@ export function NanitNotchExperience() {
                           </div>
                         )}
                         <a href={DMG_URL} className="nn-quiet-link">
-                          Download NanitMac.dmg anyway
+                          Download NanitNotch.dmg anyway
                         </a>
                       </>
                     ) : (
                       <>
                         <a href={DMG_URL} className="nn-btn nn-btn-primary">
-                          Download NanitMac.dmg
+                          Download NanitNotch.dmg
                         </a>
                         <a
                           href={`${REPO_URL}/releases/latest`}
