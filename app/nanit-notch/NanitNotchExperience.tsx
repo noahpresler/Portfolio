@@ -900,7 +900,7 @@ export function NanitNotchExperience() {
                                     fontWeight: 600,
                                     color: "#FFFFFF",
                                     background: "rgba(0,0,0,0.65)",
-                                    padding: "1.5px 5px",
+                                    padding: 3,
                                     borderRadius: 999,
                                   }}
                                 >
@@ -912,7 +912,6 @@ export function NanitNotchExperience() {
                                       background: mobileState === "crying" ? "#FF5147" : "#FF9F0A",
                                     }}
                                   />
-                                  Live
                                 </span>
                               </div>
                               <div
@@ -1566,7 +1565,7 @@ export function NanitNotchExperience() {
                                     background: "rgba(0,0,0,0.62)",
                                     backdropFilter: "blur(12px)",
                                     border: "0.5px solid rgba(255,255,255,0.2)",
-                                    padding: "3px 8px",
+                                    padding: 4,
                                     borderRadius: 999,
                                   }}
                                 >
@@ -1583,7 +1582,6 @@ export function NanitNotchExperience() {
                                           : "#30D158",
                                     }}
                                   />
-                                  Live
                                 </div>
                               </div>
 
