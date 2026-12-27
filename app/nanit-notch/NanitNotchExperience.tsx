@@ -42,7 +42,7 @@ const CHAPTERS: ChapterMeta[] = [
     headline: "When baby stirs, the Nanit Notch does too.",
     shortDesc: "Expands on motion",
     detail:
-      "Motion opens the live view smoothly with room temperature and humidity—just glance up without switching apps.",
+      "Motion opens the live view smoothly with room temperature and humidity. Glance up without switching apps.",
   },
   {
     id: "crying",
@@ -51,7 +51,7 @@ const CHAPTERS: ChapterMeta[] = [
     headline: "Three seconds before it unmutes.",
     shortDesc: "3s cancel",
     detail:
-      "Crying triggers a calm 3-second countdown with Stay muted so it never interrupts a call—or tap Listen right away.",
+      "Crying triggers a calm 3-second countdown with Stay muted so it never interrupts a call, or tap Listen right away.",
   },
   {
     id: "pinned",
@@ -159,7 +159,7 @@ function DockIcons() {
 export function NanitNotchExperience() {
   const prefersReducedMotion = useReducedMotion();
   const scrollTrackRef = useRef<HTMLDivElement>(null);
-  const mobileCardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const mobileTrackRef = useRef<HTMLDivElement>(null);
   const desktopBoundsRef = useRef<HTMLDivElement>(null);
 
   const [activeState, setActiveState] = useState<NotchState>("resting");
@@ -189,7 +189,7 @@ export function NanitNotchExperience() {
   // Scroll-driven chapter transitions on desktop sticky MacBook Pro
   const { scrollYProgress } = useScroll({
     target: scrollTrackRef,
-    offset: ["start start", "end end"],
+    offset: ["start 54px", "end end"],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
@@ -253,54 +253,42 @@ export function NanitNotchExperience() {
     return () => window.clearTimeout(t);
   }, [prefersReducedMotion]);
 
-  // Mobile scroll-driven chapter choreography: whichever story card sits closest to
-  // the reading band below the sticky MacBook Pro drives the live MacBook notch state!
-  useEffect(() => {
+  // Mobile scroll-driven chapter choreography inside ONE locked sticky viewport:
+  // MacBook Pro + chapter pills + story headline stay pinned together so copy never
+  // scrolls away before the notch morph completes.
+  const { scrollYProgress: mobileScrollProgress } = useScroll({
+    target: mobileTrackRef,
+    offset: ["start 54px", "end end"],
+  });
+
+  const mobileSmoothProgress = useSpring(mobileScrollProgress, {
+    stiffness: 200,
+    damping: 30,
+    mass: 0.5,
+  });
+
+  useMotionValueEvent(mobileScrollProgress, "change", (latest) => {
     if (prefersReducedMotion) return;
-    let rafId = 0;
-    const syncFromScroll = () => {
-      rafId = 0;
-      if (window.innerWidth >= 768) return;
-      if (Date.now() < mobileOverrideUntil.current) return;
-      // Target reading focal line right below the sticky MacBook Pro (~54% down viewport)
-      const focalY = window.innerHeight * 0.54;
-      let closestIdx = 0;
-      let closestDist = Infinity;
-      mobileCardRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const center = rect.top + rect.height * 0.5;
-        const dist = Math.abs(center - focalY);
-        if (dist < closestDist) {
-          closestDist = dist;
-          closestIdx = idx;
-        }
-      });
-      const next = CHAPTERS[closestIdx]?.id ?? "resting";
-      setMobileState((prev) => {
-        if (prev === next) return prev;
-        if (next === "crying") {
-          setCryingCanceled(false);
-          setIsListening(false);
-          setCountdown(3);
-        }
-        return next;
-      });
-    };
+    if (typeof window !== "undefined" && window.innerWidth >= 768) return;
+    if (Date.now() < mobileOverrideUntil.current) return;
+    let next: NotchState = "resting";
+    if (latest < 0.22) next = "resting";
+    else if (latest < 0.5) next = "stirring";
+    else if (latest < 0.78) next = "crying";
+    else next = "pinned";
 
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(syncFromScroll);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [prefersReducedMotion]);
+    setMobileState((prev) => {
+      if (prev === next) return prev;
+      if (next === "crying") {
+        setCryingCanceled(false);
+        setIsListening(false);
+        setCountdown(3);
+      }
+      return next;
+    });
+  });
 
-  const selectMobileChapter = (next: NotchState, scrollCardIntoView = false) => {
+  const selectMobileChapter = (next: NotchState, scrollToChapter = false) => {
     mobileOverrideUntil.current = Date.now() + 850;
     setMobileState(next);
     if (next === "crying") {
@@ -308,16 +296,20 @@ export function NanitNotchExperience() {
       setIsListening(false);
       setCountdown(3);
     }
-    if (scrollCardIntoView) {
-      const idx = CHAPTERS.findIndex((c) => c.id === next);
-      const card = mobileCardRefs.current[idx];
-      if (card) {
-        const rect = card.getBoundingClientRect();
-        const targetY =
-          rect.top + window.scrollY - window.innerHeight * 0.52;
+    if (scrollToChapter && mobileTrackRef.current && !prefersReducedMotion) {
+      const rect = mobileTrackRef.current.getBoundingClientRect();
+      const trackTop = rect.top + window.scrollY;
+      const trackScrollable = mobileTrackRef.current.offsetHeight - window.innerHeight;
+      const targets: Record<NotchState, number> = {
+        resting: 0.06,
+        stirring: 0.36,
+        crying: 0.64,
+        pinned: 0.92,
+      };
+      if (trackScrollable > 80) {
         window.scrollTo({
-          top: Math.max(0, targetY),
-          behavior: prefersReducedMotion ? "auto" : "smooth",
+          top: trackTop + trackScrollable * targets[next],
+          behavior: "smooth",
         });
       }
     }
@@ -367,6 +359,8 @@ export function NanitNotchExperience() {
 
   const activeChapterMeta =
     CHAPTERS.find((c) => c.id === activeState) ?? CHAPTERS[0];
+  const mobileChapterMeta =
+    CHAPTERS.find((c) => c.id === mobileState) ?? CHAPTERS[0];
 
   const isExpandedInNotch =
     activeState === "stirring" ||
@@ -414,7 +408,7 @@ export function NanitNotchExperience() {
             >
               <h1 className="nn-h1">Your Nanit camera, inside the MacBook notch.</h1>
               <p className="nn-sub">
-                Opens automatically when a nap starts, expands on motion or crying, and stays muted until you listen. Free and open source for macOS 14+.
+                Opens automatically when a nap starts, expands on motion or crying, and stays muted until you listen. Free and open source.
               </p>
 
               <div className="nn-cta-row">
@@ -461,13 +455,13 @@ export function NanitNotchExperience() {
           </div>
         </section>
 
-        {/* Mobile (<768px) Sticky Space Black MacBook Pro + Scroll-Driven Story Chapters */}
+        {/* Mobile (<768px) Single Locked Sticky Viewport: MacBook Pro + Copy Stay Together on Scroll */}
         <section
+          ref={mobileTrackRef}
           className="nn-mobile-stage nn-mob-scroll-track"
           aria-label="Interactive MacBook notch scroll story"
         >
-          {/* Sticky MacBook Pro pinned right under the nav bar as you scroll through each chapter */}
-          <div className="nn-mob-sticky-head">
+          <div className="nn-mob-sticky-viewport">
             <div className="nn-wrap">
               <div className="nn-mob-mbp-wrap">
                 <div className="nn-mob-mbp-lid">
@@ -576,10 +570,23 @@ export function NanitNotchExperience() {
                       </div>
                     </motion.div>
 
-                    {/* REAL MORPHING NOTCH STATES INSIDE THE MACBOOK SCREEN (Shared FLIP layoutId) */}
+                    {/* REAL MORPHING NOTCH STATES INSIDE THE MACBOOK SCREEN (Flex-centered wrapper avoids left:50%/x:-50% FLIP drift) */}
                     <LayoutGroup id="mobile-mac">
                       {mobileState !== "pinned" ? (
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            display: "flex",
+                            justifyContent: "center",
+                            pointerEvents: "none",
+                            zIndex: 12,
+                          }}
+                        >
                         <motion.div
+                          layout="position"
                           layoutId="mob-nanit-surface"
                           initial={false}
                           animate={{
@@ -591,26 +598,13 @@ export function NanitNotchExperience() {
                                 : 204,
                           }}
                           transition={springTransition}
-                          onClick={() =>
-                            selectMobileChapter(
-                              mobileState === "resting"
-                                ? "stirring"
-                                : mobileState === "stirring"
-                                ? "crying"
-                                : "pinned",
-                              true
-                            )
-                          }
                           style={{
-                            position: "absolute",
-                            top: 0,
-                            left: "50%",
-                            x: "-50%",
-                            height: mobileState === "resting" ? (notchEarsVisible ? 22 : 18) : "auto",
+                            pointerEvents: "auto",
+                            height: mobileState === "resting" ? 20 : "auto",
                             background:
                               mobileState === "resting"
                                 ? "#000000"
-                                : "linear-gradient(180deg, #000000 0px, #000000 18px, rgba(10,11,14,0.97) 18px, rgba(14,15,19,0.99) 100%)",
+                                : "linear-gradient(180deg, #000000 0px, #0a0b0e 26px, #0e0f13 100%)",
                             borderBottomLeftRadius: mobileState === "resting" ? (notchEarsVisible ? 10 : 6) : 14,
                             borderBottomRightRadius: mobileState === "resting" ? (notchEarsVisible ? 10 : 6) : 14,
                             borderTopWidth: 0,
@@ -703,13 +697,16 @@ export function NanitNotchExperience() {
                                 }}
                               >
                                 <span style={{ fontSize: 9.5, fontWeight: 600, color: "#F5F5F7" }}>
-                                  Maya <span style={{ color: "#A1A1A6", fontWeight: 400 }}>70°F</span>
+                                  Maya{" "}
+                                  <span style={{ color: "#A1A1A6", fontWeight: 400, fontVariantNumeric: "tabular-nums" }}>
+                                    70°F · 46%
+                                  </span>
                                 </span>
                                 <span
                                   style={{
                                     fontSize: 9,
                                     fontWeight: 600,
-                                    color: "#5AC8FA",
+                                    color: "var(--nn-teal)",
                                     fontVariantNumeric: "tabular-nums",
                                   }}
                                 >
@@ -774,15 +771,15 @@ export function NanitNotchExperience() {
                               >
                                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                                   <span className="nn-wave" style={{ height: 8 }} aria-hidden="true">
-                                    <i style={{ height: 4, width: 1.5, background: mobileState === "crying" ? "#FF5147" : "#FF9F0A" }} />
-                                    <i style={{ height: 8, width: 1.5, background: mobileState === "crying" ? "#FF5147" : "#FF9F0A" }} />
-                                    <i style={{ height: 5, width: 1.5, background: mobileState === "crying" ? "#FF5147" : "#FF9F0A" }} />
+                                    <i style={{ height: 4, width: 1.5, background: mobileState === "crying" ? "var(--nn-coral)" : "var(--nn-amber)" }} />
+                                    <i style={{ height: 8, width: 1.5, background: mobileState === "crying" ? "var(--nn-coral)" : "var(--nn-amber)" }} />
+                                    <i style={{ height: 5, width: 1.5, background: mobileState === "crying" ? "var(--nn-coral)" : "var(--nn-amber)" }} />
                                   </span>
                                   <span
                                     style={{
                                       fontSize: 8.5,
                                       fontWeight: 600,
-                                      color: mobileState === "crying" ? "#FF5147" : "#FF9F0A",
+                                      color: mobileState === "crying" ? "var(--nn-coral)" : "var(--nn-amber)",
                                     }}
                                   >
                                     {mobileState === "crying"
@@ -796,18 +793,49 @@ export function NanitNotchExperience() {
                                       : "Stirring"}
                                   </span>
                                 </div>
-                                <span
-                                  style={{
-                                    fontSize: 7.5,
-                                    fontWeight: 600,
-                                    color: "#FFFFFF",
-                                    background: isListening ? "#1F8A3E" : "#0066CC",
-                                    padding: "2px 6px",
-                                    borderRadius: 999,
-                                  }}
-                                >
-                                  {isListening ? "Mute" : "Listen"}
-                                </span>
+                                <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                                  {mobileState === "crying" && !cryingCanceled && !isListening && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setCryingCanceled(true);
+                                        setIsListening(false);
+                                      }}
+                                      style={{
+                                        fontSize: 7.5,
+                                        fontWeight: 500,
+                                        color: "#F5F5F7",
+                                        background: "rgba(255,255,255,0.16)",
+                                        border: "none",
+                                        padding: "2px 5px",
+                                        borderRadius: 999,
+                                        cursor: "pointer",
+                                      }}
+                                    >
+                                      Stay muted
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setIsListening((v) => !v);
+                                    }}
+                                    style={{
+                                      fontSize: 7.5,
+                                      fontWeight: 600,
+                                      color: "#FFFFFF",
+                                      background: isListening ? "var(--nn-green-btn)" : "var(--nn-blue)",
+                                      border: "none",
+                                      padding: "2px 6px",
+                                      borderRadius: 999,
+                                      cursor: "pointer",
+                                    }}
+                                  >
+                                    {isListening ? "Mute" : "Listen"}
+                                  </button>
+                                </div>
                               </div>
                               {mobileState === "crying" && !cryingCanceled && !isListening && (
                                 <div
@@ -831,6 +859,7 @@ export function NanitNotchExperience() {
                             </motion.div>
                           )}
                         </motion.div>
+                        </div>
                       ) : (
                         <motion.div
                           layoutId="mob-nanit-surface"
@@ -890,13 +919,23 @@ export function NanitNotchExperience() {
                       )}
                     </LayoutGroup>
 
-                    {/* Mini Liquid Glass macOS Dock */}
+                    {/* Mini Liquid Glass macOS Dock with subtle inline SVG app marks */}
                     <div className="nn-mob-dock" aria-hidden="true">
-                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#5BA7E6,#2D74C4)" }} />
-                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#E8EDF2,#C8D1DC)" }} />
-                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#5BC96D,#349E48)" }} />
-                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#F5E09C,#E0B754)" }} />
-                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#3D3E44,#232429)" }} />
+                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#5BA7E6,#2D74C4)" }}>
+                        <svg viewBox="0 0 16 16" fill="none"><path d="M5 5.5v2M11 5.5v2M5 10.5c1.5 1.5 4.5 1.5 6 0" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" /></svg>
+                      </div>
+                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#E8EDF2,#C8D1DC)" }}>
+                        <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#2D74C4" strokeWidth="1.5" /><path d="M10.5 5.5L8.8 8.8 5.5 10.5 7.2 7.2 10.5 5.5Z" fill="#D9483B" /></svg>
+                      </div>
+                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#5BC96D,#349E48)" }}>
+                        <svg viewBox="0 0 16 16" fill="none"><path d="M8 3.5c2.8 0 5 1.8 5 4.1 0 2.3-2.2 4.1-5 4.1-.7 0-1.4-.1-2-.4L3.8 12l.7-1.7C3.6 9.6 3 8.6 3 7.6 3 5.3 5.2 3.5 8 3.5Z" fill="#fff" /></svg>
+                      </div>
+                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#F5E09C,#E0B754)" }}>
+                        <svg viewBox="0 0 16 16" fill="none"><path d="M4.5 5.5h7M4.5 8.2h7M4.5 10.9h4.5" stroke="#5A4514" strokeWidth="1.5" strokeLinecap="round" /></svg>
+                      </div>
+                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#3D3E44,#232429)" }}>
+                        <svg viewBox="0 0 16 16" fill="none"><path d="M4.5 5.5L7.5 8l-3 2.5M8.5 10.5h3" stroke="#E5E5EA" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -918,23 +957,26 @@ export function NanitNotchExperience() {
                   </button>
                 ))}
               </div>
-            </div>
-          </div>
 
-          {/* Scrollable Editorial Story Cards that drive the sticky MacBook Pro above */}
-          <div className="nn-wrap nn-mob-story-list">
-            {CHAPTERS.map((ch, idx) => {
-              const isActive = mobileState === ch.id;
-              return (
-                <div
-                  key={ch.id}
-                  ref={(el) => {
-                    mobileCardRefs.current[idx] = el;
-                  }}
-                  className={`nn-mob-story-card ${isActive ? "active" : ""}`}
-                  onClick={() => selectMobileChapter(ch.id)}
-                >
-                  <div className="nn-mob-story-card-inner">
+              {!prefersReducedMotion && (
+                <div className="nn-mob-progress-track" aria-hidden="true">
+                  <motion.div
+                    className="nn-mob-progress-fill"
+                    style={{ scaleX: mobileSmoothProgress }}
+                  />
+                </div>
+              )}
+
+              {/* Locked Story Panel right underneath — cross-fades cleanly in sync with the notch morph so copy NEVER scrolls away */}
+              <div className="nn-mob-story-panel">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={mobileChapterMeta.id}
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  >
                     <div
                       style={{
                         display: "flex",
@@ -944,44 +986,73 @@ export function NanitNotchExperience() {
                     >
                       <span
                         style={{
-                          fontSize: 11.5,
+                          fontSize: 11,
                           fontWeight: 600,
                           letterSpacing: "0.05em",
                           textTransform: "uppercase",
-                          color: isActive ? "#0055B3" : "#59595E",
+                          color: "var(--nn-blue-text)",
                         }}
                       >
-                        {ch.num} · {ch.title}
+                        {mobileChapterMeta.num} · {mobileChapterMeta.title}
                       </span>
-                      {ch.id === "crying" && isActive && !cryingCanceled && !isListening && (
-                        <span
-                          style={{
-                            fontSize: 12,
-                            fontWeight: 600,
-                            color: "#D70015",
-                            fontVariantNumeric: "tabular-nums",
-                          }}
-                        >
-                          Unmuting in {countdown}s
+                      {mobileState === "crying" ? (
+                        isListening ? (
+                          <span
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 600,
+                              color: "var(--nn-green-btn)",
+                            }}
+                          >
+                            Listening
+                          </span>
+                        ) : cryingCanceled ? (
+                          <span
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 600,
+                              color: "var(--nn-ink-2)",
+                            }}
+                          >
+                            Muted
+                          </span>
+                        ) : (
+                          <span
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 600,
+                              color: "var(--nn-red-text)",
+                              fontVariantNumeric: "tabular-nums",
+                            }}
+                          >
+                            Unmuting in {countdown}s
+                          </span>
+                        )
+                      ) : mobileState === "pinned" ? (
+                        <span style={{ fontSize: 11, color: "var(--nn-ink-2)" }}>
+                          Scroll for setup
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: 11, color: "var(--nn-ink-2)" }}>
+                          Scroll to continue
                         </span>
                       )}
                     </div>
-                    <h2 className="nn-mob-story-headline">{ch.headline}</h2>
-                    <p className="nn-mob-story-body">{ch.detail}</p>
+                    <h2 className="nn-mob-story-headline">{mobileChapterMeta.headline}</h2>
+                    <p className="nn-mob-story-body">{mobileChapterMeta.detail}</p>
 
-                    {ch.id === "crying" && (
+                    {mobileState === "crying" && (
                       <div
                         style={{
                           display: "grid",
                           gridTemplateColumns: "1fr 1fr",
                           gap: 8,
-                          marginTop: 14,
+                          marginTop: 12,
                         }}
                       >
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
+                          onClick={() => {
                             setCryingCanceled(true);
                             setIsListening(false);
                           }}
@@ -992,26 +1063,23 @@ export function NanitNotchExperience() {
                         </button>
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsListening((v) => !v);
-                          }}
+                          onClick={() => setIsListening((v) => !v)}
                           className="nn-btn nn-btn-primary"
                           style={{
                             height: 44,
                             fontSize: 13.5,
                             padding: "0 12px",
-                            background: isListening ? "#1F8A3E" : undefined,
+                            background: isListening ? "var(--nn-green-btn)" : undefined,
                           }}
                         >
-                          {isListening ? "Mute audio" : "Listen now"}
+                          {isListening ? "Mute" : "Listen"}
                         </button>
                       </div>
                     )}
-                  </div>
-                </div>
-              );
-            })}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1124,11 +1192,23 @@ export function NanitNotchExperience() {
                       </div>
                     </motion.div>
 
-                    {/* Persistent Morphing Notch ↔ Detached Liquid Glass PiP (True FLIP layoutId) */}
+                    {/* Persistent Morphing Notch ↔ Detached Liquid Glass PiP (Flex-centered wrapper avoids left:50%/x:-50% FLIP drift) */}
                     <LayoutGroup id="desktop-mac">
                       {activeState !== "pinned" ? (
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: externalDisplay ? 38 : 0,
+                            left: 0,
+                            right: 0,
+                            display: "flex",
+                            justifyContent: "center",
+                            pointerEvents: "none",
+                            zIndex: 12,
+                          }}
+                        >
                         <motion.div
-                          layout
+                          layout="position"
                           layoutId="desktop-nanit-surface"
                           initial={false}
                           animate={{
@@ -1144,14 +1224,11 @@ export function NanitNotchExperience() {
                           onMouseLeave={() => setHoverPeek(false)}
                           transition={springTransition}
                           style={{
-                            position: "absolute",
-                            top: externalDisplay ? 38 : 0,
-                            left: "50%",
-                            x: "-50%",
+                            pointerEvents: "auto",
                             background: isExpandedInNotch
                               ? externalDisplay
                                 ? "linear-gradient(180deg, rgba(20,21,25,0.96) 0%, rgba(12,13,16,0.98) 100%)"
-                                : "linear-gradient(180deg, #000000 0px, #000000 30px, rgba(10,11,14,0.97) 30px, rgba(14,15,19,0.98) 100%)"
+                                : "linear-gradient(180deg, #000000 0px, #0a0b0e 36px, #0e0f13 100%)"
                               : externalDisplay
                               ? "linear-gradient(180deg, rgba(36,36,40,0.88) 0%, rgba(18,19,23,0.93) 100%)"
                               : "#000000",
@@ -1507,6 +1584,7 @@ export function NanitNotchExperience() {
                             </div>
                           )}
                         </motion.div>
+                        </div>
                       ) : (
                         <motion.div
                           layout
