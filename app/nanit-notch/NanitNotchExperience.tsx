@@ -1978,7 +1978,7 @@ export function NanitNotchExperience() {
                     Nanit Notch for macOS
                   </div>
                   <p className="nn-arch-body" style={{ marginTop: 8 }}>
-                    Finds nanit-bridge on this Mac, home Wi-Fi or your Tailscale, and Macs on your Tailscale account connect with no pairing. No bridge yet? It installs one from the notch, no Terminal. For a bridge on someone else’s account, run this there and paste the link. Signed, notarized, and it updates itself.
+                    Finds nanit-bridge on this Mac, home Wi-Fi or your Tailscale, and Macs on your Tailscale account connect with no pairing. No bridge yet? It installs one from the notch, no Terminal. For a bridge on someone else’s account, run this there and paste the link. Signed and notarized. It updates itself, and with your OK the bridge too, only while your baby is awake.
                   </p>
                 </div>
 
