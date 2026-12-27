@@ -20,6 +20,7 @@ interface ChapterMeta {
   id: NotchState;
   num: string;
   title: string;
+  headline: string;
   shortDesc: string;
   detail: string;
 }
@@ -29,29 +30,37 @@ const CHAPTERS: ChapterMeta[] = [
     id: "resting",
     num: "01",
     title: "Resting",
-    shortDesc: "Hover to peek",
-    detail: "Tucked into the camera housing with a tiny live crib preview and nap timer.",
+    headline: "Always in view. Peace of mind.",
+    shortDesc: "Peace of mind",
+    detail:
+      "Tucked quietly into the MacBook notch with a live crib preview and nap timer, leaving your whole screen untouched.",
   },
   {
     id: "stirring",
     num: "02",
     title: "Stirring",
-    shortDesc: "Motion expand",
-    detail: "Opens smoothly on motion with live video, room temp, and one-click Pin or Listen.",
+    headline: "When baby stirs, the Nanit Notch does too.",
+    shortDesc: "Expands on motion",
+    detail:
+      "Motion opens the live view smoothly with room temperature and humidity—just glance up without switching apps.",
   },
   {
     id: "crying",
     num: "03",
     title: "Crying",
+    headline: "Three seconds before it unmutes.",
     shortDesc: "3s cancel",
-    detail: "Gives a 3-second countdown with Stay muted so it never interrupts a call.",
+    detail:
+      "Crying triggers a calm 3-second countdown with Stay muted so it never interrupts a call—or tap Listen right away.",
   },
   {
     id: "pinned",
     num: "04",
     title: "Pinned PiP",
+    headline: "Pin it. Drag it anywhere.",
     shortDesc: "Liquid Glass",
-    detail: "Detaches into a frosted floating window you can drag anywhere on your desktop.",
+    detail:
+      "Detach from the notch into a translucent Liquid Glass window floating over your work, then snap back in one click.",
   },
 ];
 
@@ -150,10 +159,12 @@ function DockIcons() {
 export function NanitNotchExperience() {
   const prefersReducedMotion = useReducedMotion();
   const scrollTrackRef = useRef<HTMLDivElement>(null);
+  const mobileCardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const desktopBoundsRef = useRef<HTMLDivElement>(null);
 
   const [activeState, setActiveState] = useState<NotchState>("resting");
-  const [mobileState, setMobileState] = useState<NotchState>("stirring");
+  const [mobileState, setMobileState] = useState<NotchState>("resting");
+  const [introRevealed, setIntroRevealed] = useState(false);
   const [hoverPeek, setHoverPeek] = useState(false);
   const [externalDisplay, setExternalDisplay] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -162,6 +173,7 @@ export function NanitNotchExperience() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showAgentSheet, setShowAgentSheet] = useState(false);
   const manualOverrideUntil = useRef<number>(0);
+  const mobileOverrideUntil = useRef<number>(0);
 
   // SSR-safe non-Mac detection (iPhone/iPad/Windows visitors get Copy install link)
   const isNonMac = useSyncExternalStore(
@@ -231,12 +243,83 @@ export function NanitNotchExperience() {
     return () => window.clearTimeout(timer);
   }, [isCryingActive, cryingCanceled, isListening, countdown]);
 
-  const selectMobileChapter = (next: NotchState) => {
+  // First-impression bloom: start as the normal bare MacBook Pro camera notch,
+  // then smoothly grow outward into the Nanit Notch after ~650ms so the user
+  // immediately understands where it lives.
+  const notchEarsVisible = prefersReducedMotion || introRevealed || activeState !== "resting" || mobileState !== "resting";
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const t = window.setTimeout(() => setIntroRevealed(true), 650);
+    return () => window.clearTimeout(t);
+  }, [prefersReducedMotion]);
+
+  // Mobile scroll-driven chapter choreography: whichever story card sits closest to
+  // the reading band below the sticky MacBook Pro drives the live MacBook notch state!
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    let rafId = 0;
+    const syncFromScroll = () => {
+      rafId = 0;
+      if (window.innerWidth >= 768) return;
+      if (Date.now() < mobileOverrideUntil.current) return;
+      // Target reading focal line right below the sticky MacBook Pro (~54% down viewport)
+      const focalY = window.innerHeight * 0.54;
+      let closestIdx = 0;
+      let closestDist = Infinity;
+      mobileCardRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const center = rect.top + rect.height * 0.5;
+        const dist = Math.abs(center - focalY);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = idx;
+        }
+      });
+      const next = CHAPTERS[closestIdx]?.id ?? "resting";
+      setMobileState((prev) => {
+        if (prev === next) return prev;
+        if (next === "crying") {
+          setCryingCanceled(false);
+          setIsListening(false);
+          setCountdown(3);
+        }
+        return next;
+      });
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(syncFromScroll);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [prefersReducedMotion]);
+
+  const selectMobileChapter = (next: NotchState, scrollCardIntoView = false) => {
+    mobileOverrideUntil.current = Date.now() + 850;
     setMobileState(next);
     if (next === "crying") {
       setCryingCanceled(false);
       setIsListening(false);
       setCountdown(3);
+    }
+    if (scrollCardIntoView) {
+      const idx = CHAPTERS.findIndex((c) => c.id === next);
+      const card = mobileCardRefs.current[idx];
+      if (card) {
+        const rect = card.getBoundingClientRect();
+        const targetY =
+          rect.top + window.scrollY - window.innerHeight * 0.52;
+        window.scrollTo({
+          top: Math.max(0, targetY),
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      }
     }
   };
 
@@ -284,8 +367,6 @@ export function NanitNotchExperience() {
 
   const activeChapterMeta =
     CHAPTERS.find((c) => c.id === activeState) ?? CHAPTERS[0];
-  const mobileChapterMeta =
-    CHAPTERS.find((c) => c.id === mobileState) ?? CHAPTERS[1];
 
   const isExpandedInNotch =
     activeState === "stirring" ||
@@ -380,511 +461,557 @@ export function NanitNotchExperience() {
           </div>
         </section>
 
-        {/* Mobile (<768px) Real Proportional Space Black MacBook Pro + Live State Morphing */}
-        <section className="nn-mobile-stage" aria-label="Interactive MacBook notch preview">
-          <div className="nn-wrap">
-            {/* Real Space Black MacBook Pro silhouette so mobile visitors immediately see it is on a Mac */}
-            <div className="nn-mob-mbp-wrap">
-              <div className="nn-mob-mbp-lid">
-                <div className="nn-mob-mbp-screen">
-                  {/* Authentic macOS Menu Bar */}
-                  <div className="nn-mob-menubar">
-                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <span style={{ fontWeight: 600 }}></span>
-                      <span style={{ fontWeight: 600 }}>Safari</span>
+        {/* Mobile (<768px) Sticky Space Black MacBook Pro + Scroll-Driven Story Chapters */}
+        <section
+          className="nn-mobile-stage nn-mob-scroll-track"
+          aria-label="Interactive MacBook notch scroll story"
+        >
+          {/* Sticky MacBook Pro pinned right under the nav bar as you scroll through each chapter */}
+          <div className="nn-mob-sticky-head">
+            <div className="nn-wrap">
+              <div className="nn-mob-mbp-wrap">
+                <div className="nn-mob-mbp-lid">
+                  <div className="nn-mob-mbp-screen">
+                    {/* Authentic macOS Menu Bar */}
+                    <div className="nn-mob-menubar">
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <span style={{ fontWeight: 600 }}></span>
+                        <span style={{ fontWeight: 600 }}>Safari</span>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center" }}>
+                        <span style={{ fontVariantNumeric: "tabular-nums" }}>3:22 PM</span>
+                      </div>
                     </div>
-                    <div style={{ display: "flex", alignItems: "center" }}>
-                      <span style={{ fontVariantNumeric: "tabular-nums" }}>3:22 PM</span>
+
+                    {/* Hardware camera notch */}
+                    <div className="nn-mob-hw-notch" aria-hidden="true">
+                      <div className="nn-mob-hw-cam" />
                     </div>
-                  </div>
 
-                  {/* Hardware camera notch */}
-                  <div className="nn-mob-hw-notch" aria-hidden="true">
-                    <div className="nn-mob-hw-cam" />
-                  </div>
-
-                  {/* Real Background macOS Notes Window on Left */}
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      position: "absolute",
-                      top: 30,
-                      left: 12,
-                      width: "48%",
-                      height: "65%",
-                      borderRadius: 8,
-                      background: "rgba(250,250,252,0.86)",
-                      backdropFilter: "blur(16px)",
-                      border: "0.5px solid rgba(255,255,255,0.7)",
-                      boxShadow: "0 8px 20px rgba(0,0,0,0.3)",
-                      overflow: "hidden",
-                      display: "grid",
-                      gridTemplateColumns: "34% 1fr",
-                      zIndex: 2,
-                    }}
-                  >
-                    <div
+                    {/* Real Background macOS Notes Window on Left */}
+                    <motion.div
+                      aria-hidden="true"
+                      animate={{
+                        scale: mobileState === "stirring" || mobileState === "crying" ? 0.985 : 1,
+                        opacity: mobileState === "stirring" || mobileState === "crying" ? 0.86 : 1,
+                      }}
+                      transition={{ duration: 0.25 }}
                       style={{
-                        background: "rgba(235,235,240,0.7)",
-                        borderRight: "0.5px solid rgba(0,0,0,0.08)",
-                        padding: "6px 5px",
+                        position: "absolute",
+                        top: 30,
+                        left: 12,
+                        width: "48%",
+                        height: "65%",
+                        borderRadius: 8,
+                        background: "rgba(250,250,252,0.86)",
+                        backdropFilter: "blur(16px)",
+                        border: "0.5px solid rgba(255,255,255,0.7)",
+                        boxShadow: "0 8px 20px rgba(0,0,0,0.3)",
+                        overflow: "hidden",
+                        display: "grid",
+                        gridTemplateColumns: "34% 1fr",
+                        zIndex: 2,
                       }}
                     >
-                      <div style={{ display: "flex", gap: 3 }}>
+                      <div
+                        style={{
+                          background: "rgba(235,235,240,0.7)",
+                          borderRight: "0.5px solid rgba(0,0,0,0.08)",
+                          padding: "6px 5px",
+                        }}
+                      >
+                        <div style={{ display: "flex", gap: 3 }}>
+                          <span style={{ width: 4.5, height: 4.5, borderRadius: "50%", background: "#FF5F57" }} />
+                          <span style={{ width: 4.5, height: 4.5, borderRadius: "50%", background: "#FEBC2E" }} />
+                          <span style={{ width: 4.5, height: 4.5, borderRadius: "50%", background: "#28C840" }} />
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 9 }}>
+                          <div style={{ height: 3.5, width: "80%", borderRadius: 2, background: "rgba(0,0,0,0.16)" }} />
+                          <div style={{ height: 3.5, width: "60%", borderRadius: 2, background: "rgba(0,0,0,0.12)" }} />
+                          <div style={{ height: 3.5, width: "70%", borderRadius: 2, background: "rgba(0,0,0,0.12)" }} />
+                        </div>
+                      </div>
+                      <div style={{ padding: "8px 8px" }}>
+                        <div style={{ height: 5, width: "55%", borderRadius: 2.5, background: "rgba(0,0,0,0.22)", marginBottom: 7 }} />
+                        <div style={{ display: "flex", flexDirection: "column", gap: 4.5 }}>
+                          <div style={{ height: 3.5, width: "90%", borderRadius: 2, background: "rgba(0,0,0,0.12)" }} />
+                          <div style={{ height: 3.5, width: "78%", borderRadius: 2, background: "rgba(0,0,0,0.12)" }} />
+                          <div style={{ height: 3.5, width: "84%", borderRadius: 2, background: "rgba(0,0,0,0.12)" }} />
+                          <div style={{ height: 3.5, width: "62%", borderRadius: 2, background: "rgba(0,0,0,0.1)" }} />
+                        </div>
+                      </div>
+                    </motion.div>
+
+                    {/* Subtle Dark macOS Window on Right */}
+                    <motion.div
+                      aria-hidden="true"
+                      animate={{
+                        scale: mobileState === "stirring" || mobileState === "crying" ? 0.985 : 1,
+                        opacity: mobileState === "stirring" || mobileState === "crying" ? 0.86 : 1,
+                      }}
+                      transition={{ duration: 0.25 }}
+                      style={{
+                        position: "absolute",
+                        top: 40,
+                        right: 10,
+                        width: "36%",
+                        height: "56%",
+                        borderRadius: 8,
+                        background: "rgba(24,26,32,0.78)",
+                        backdropFilter: "blur(16px)",
+                        border: "0.5px solid rgba(255,255,255,0.18)",
+                        padding: 6,
+                        zIndex: 2,
+                      }}
+                    >
+                      <div style={{ display: "flex", gap: 3, marginBottom: 8 }}>
                         <span style={{ width: 4.5, height: 4.5, borderRadius: "50%", background: "#FF5F57" }} />
                         <span style={{ width: 4.5, height: 4.5, borderRadius: "50%", background: "#FEBC2E" }} />
                         <span style={{ width: 4.5, height: 4.5, borderRadius: "50%", background: "#28C840" }} />
                       </div>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 9 }}>
-                        <div style={{ height: 3.5, width: "80%", borderRadius: 2, background: "rgba(0,0,0,0.16)" }} />
-                        <div style={{ height: 3.5, width: "60%", borderRadius: 2, background: "rgba(0,0,0,0.12)" }} />
-                        <div style={{ height: 3.5, width: "70%", borderRadius: 2, background: "rgba(0,0,0,0.12)" }} />
-                      </div>
-                    </div>
-                    <div style={{ padding: "8px 8px" }}>
-                      <div style={{ height: 5, width: "55%", borderRadius: 2.5, background: "rgba(0,0,0,0.22)", marginBottom: 7 }} />
                       <div style={{ display: "flex", flexDirection: "column", gap: 4.5 }}>
-                        <div style={{ height: 3.5, width: "90%", borderRadius: 2, background: "rgba(0,0,0,0.12)" }} />
-                        <div style={{ height: 3.5, width: "78%", borderRadius: 2, background: "rgba(0,0,0,0.12)" }} />
-                        <div style={{ height: 3.5, width: "84%", borderRadius: 2, background: "rgba(0,0,0,0.12)" }} />
-                        <div style={{ height: 3.5, width: "62%", borderRadius: 2, background: "rgba(0,0,0,0.1)" }} />
+                        <div style={{ height: 4, width: "64%", borderRadius: 2, background: "rgba(255,255,255,0.26)" }} />
+                        <div style={{ height: 3.5, width: "86%", borderRadius: 2, background: "rgba(255,255,255,0.14)" }} />
+                        <div style={{ height: 3.5, width: "72%", borderRadius: 2, background: "rgba(255,255,255,0.14)" }} />
                       </div>
-                    </div>
-                  </div>
+                    </motion.div>
 
-                  {/* Subtle Dark macOS Window on Right */}
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      position: "absolute",
-                      top: 40,
-                      right: 10,
-                      width: "36%",
-                      height: "56%",
-                      borderRadius: 8,
-                      background: "rgba(24,26,32,0.78)",
-                      backdropFilter: "blur(16px)",
-                      border: "0.5px solid rgba(255,255,255,0.18)",
-                      padding: 6,
-                      zIndex: 2,
-                    }}
-                  >
-                    <div style={{ display: "flex", gap: 3, marginBottom: 8 }}>
-                      <span style={{ width: 4.5, height: 4.5, borderRadius: "50%", background: "#FF5F57" }} />
-                      <span style={{ width: 4.5, height: 4.5, borderRadius: "50%", background: "#FEBC2E" }} />
-                      <span style={{ width: 4.5, height: 4.5, borderRadius: "50%", background: "#28C840" }} />
-                    </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 4.5 }}>
-                      <div style={{ height: 4, width: "64%", borderRadius: 2, background: "rgba(255,255,255,0.26)" }} />
-                      <div style={{ height: 3.5, width: "86%", borderRadius: 2, background: "rgba(255,255,255,0.14)" }} />
-                      <div style={{ height: 3.5, width: "72%", borderRadius: 2, background: "rgba(255,255,255,0.14)" }} />
-                    </div>
-                  </div>
-
-                  {/* REAL MORPHING NOTCH STATES INSIDE THE MACBOOK SCREEN (Shared FLIP layoutId) */}
-                  <LayoutGroup id="mobile-mac">
-                    {mobileState !== "pinned" ? (
-                      <motion.div
-                        layoutId="mob-nanit-surface"
-                        transition={springTransition}
-                        onClick={() =>
-                          selectMobileChapter(
-                            mobileState === "resting"
-                              ? "stirring"
-                              : mobileState === "stirring"
-                              ? "crying"
-                              : "pinned"
-                          )
-                        }
-                        style={{
-                          position: "absolute",
-                          top: 0,
-                          left: "50%",
-                          x: "-50%",
-                          width: mobileState === "resting" ? 174 : 204,
-                          height: mobileState === "resting" ? 22 : "auto",
-                          background:
-                            mobileState === "resting"
-                              ? "#000000"
-                              : "linear-gradient(180deg, #000000 0px, #000000 18px, rgba(10,11,14,0.97) 18px, rgba(14,15,19,0.99) 100%)",
-                          borderBottomLeftRadius: mobileState === "resting" ? 10 : 14,
-                          borderBottomRightRadius: mobileState === "resting" ? 10 : 14,
-                          borderTopWidth: 0,
-                          borderLeftWidth: "0.5px",
-                          borderRightWidth: "0.5px",
-                          borderBottomWidth: "0.5px",
-                          borderStyle: "solid",
-                          borderColor:
-                            mobileState === "crying"
-                              ? "rgba(255,81,71,0.6)"
-                              : mobileState === "stirring"
-                              ? "rgba(255,159,10,0.54)"
-                              : "rgba(255,255,255,0.2)",
-                          padding: mobileState === "resting" ? "0 8px" : "22px 8px 8px",
-                          zIndex: 12,
-                          boxShadow:
-                            mobileState === "resting"
-                              ? "0 6px 14px rgba(0,0,0,0.48)"
-                              : "0 14px 30px rgba(0,0,0,0.58)",
-                          overflow: "hidden",
-                        }}
-                      >
-                        {mobileState === "resting" ? (
-                          <div
-                            style={{
-                              height: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                            }}
-                          >
-                            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                              <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#5AC8FA" }} />
-                              <div
-                                style={{
-                                  width: 17,
-                                  height: 11,
-                                  borderRadius: 2.5,
-                                  overflow: "hidden",
-                                  position: "relative",
-                                  border: "0.5px solid rgba(255,255,255,0.28)",
-                                }}
-                              >
-                                <Image
-                                  src="/nanit-notch/crib-preview.jpg"
-                                  alt="Resting crib thumbnail"
-                                  fill
-                                  sizes="24px"
-                                  style={{ objectFit: "cover" }}
-                                />
-                              </div>
-                            </div>
-                            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                              <span
-                                style={{
-                                  fontSize: 8.5,
-                                  fontWeight: 600,
-                                  color: "#F5F5F7",
-                                  fontVariantNumeric: "tabular-nums",
-                                }}
-                              >
-                                1h 08m
-                              </span>
-                              <span className="nn-wave" style={{ height: 8 }} aria-hidden="true">
-                                <i style={{ height: 3, width: 1.5, background: "#A1A1A6" }} />
-                                <i style={{ height: 6, width: 1.5, background: "#A1A1A6" }} />
-                                <i style={{ height: 3, width: 1.5, background: "#A1A1A6" }} />
-                              </span>
-                            </div>
-                          </div>
-                        ) : (
-                          <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ duration: 0.18 }}
-                          >
-                            <div
+                    {/* REAL MORPHING NOTCH STATES INSIDE THE MACBOOK SCREEN (Shared FLIP layoutId) */}
+                    <LayoutGroup id="mobile-mac">
+                      {mobileState !== "pinned" ? (
+                        <motion.div
+                          layoutId="mob-nanit-surface"
+                          initial={false}
+                          animate={{
+                            width:
+                              mobileState === "resting"
+                                ? notchEarsVisible
+                                  ? 174
+                                  : 66
+                                : 204,
+                          }}
+                          transition={springTransition}
+                          onClick={() =>
+                            selectMobileChapter(
+                              mobileState === "resting"
+                                ? "stirring"
+                                : mobileState === "stirring"
+                                ? "crying"
+                                : "pinned",
+                              true
+                            )
+                          }
+                          style={{
+                            position: "absolute",
+                            top: 0,
+                            left: "50%",
+                            x: "-50%",
+                            height: mobileState === "resting" ? (notchEarsVisible ? 22 : 18) : "auto",
+                            background:
+                              mobileState === "resting"
+                                ? "#000000"
+                                : "linear-gradient(180deg, #000000 0px, #000000 18px, rgba(10,11,14,0.97) 18px, rgba(14,15,19,0.99) 100%)",
+                            borderBottomLeftRadius: mobileState === "resting" ? (notchEarsVisible ? 10 : 6) : 14,
+                            borderBottomRightRadius: mobileState === "resting" ? (notchEarsVisible ? 10 : 6) : 14,
+                            borderTopWidth: 0,
+                            borderLeftWidth: "0.5px",
+                            borderRightWidth: "0.5px",
+                            borderBottomWidth: "0.5px",
+                            borderStyle: "solid",
+                            borderColor:
+                              mobileState === "crying"
+                                ? "rgba(255,81,71,0.6)"
+                                : mobileState === "stirring"
+                                ? "rgba(255,159,10,0.54)"
+                                : notchEarsVisible
+                                ? "rgba(255,255,255,0.2)"
+                                : "transparent",
+                            padding: mobileState === "resting" ? "0 8px" : "22px 8px 8px",
+                            zIndex: 12,
+                            boxShadow:
+                              mobileState === "resting"
+                                ? notchEarsVisible
+                                  ? "0 6px 14px rgba(0,0,0,0.48)"
+                                  : "none"
+                                : "0 14px 30px rgba(0,0,0,0.58)",
+                            overflow: "hidden",
+                          }}
+                        >
+                          {mobileState === "resting" ? (
+                            <motion.div
+                              initial={false}
+                              animate={{ opacity: notchEarsVisible ? 1 : 0 }}
+                              transition={{ duration: 0.22, delay: notchEarsVisible ? 0.1 : 0 }}
                               style={{
+                                height: "100%",
                                 display: "flex",
-                                justifyContent: "space-between",
-                                alignItems: "baseline",
-                                marginBottom: 4,
-                              }}
-                            >
-                              <span style={{ fontSize: 9.5, fontWeight: 600, color: "#F5F5F7" }}>
-                                Maya <span style={{ color: "#A1A1A6", fontWeight: 400 }}>70°F</span>
-                              </span>
-                              <span
-                                style={{
-                                  fontSize: 9,
-                                  fontWeight: 600,
-                                  color: "#5AC8FA",
-                                  fontVariantNumeric: "tabular-nums",
-                                }}
-                              >
-                                1h 08m
-                              </span>
-                            </div>
-                            <div
-                              style={{
-                                position: "relative",
-                                height: 82,
-                                borderRadius: 7,
-                                overflow: "hidden",
-                                border: `0.5px solid ${
-                                  mobileState === "crying"
-                                    ? "rgba(255,81,71,0.5)"
-                                    : "rgba(255,159,10,0.45)"
-                                }`,
-                              }}
-                            >
-                              <Image
-                                src="/nanit-notch/crib-preview.jpg"
-                                alt="Synthetic infrared crib camera"
-                                fill
-                                sizes="210px"
-                                style={{ objectFit: "cover" }}
-                                priority
-                              />
-                              <span
-                                style={{
-                                  position: "absolute",
-                                  top: 4,
-                                  left: 4,
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 3,
-                                  fontSize: 7.5,
-                                  fontWeight: 600,
-                                  color: "#FFFFFF",
-                                  background: "rgba(0,0,0,0.65)",
-                                  padding: "1.5px 5px",
-                                  borderRadius: 999,
-                                }}
-                              >
-                                <span
-                                  style={{
-                                    width: 4,
-                                    height: 4,
-                                    borderRadius: "50%",
-                                    background: mobileState === "crying" ? "#FF5147" : "#FF9F0A",
-                                  }}
-                                />
-                                Live
-                              </span>
-                            </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "space-between",
                                 alignItems: "center",
-                                marginTop: 5,
+                                justifyContent: "space-between",
                               }}
                             >
                               <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                                <span className="nn-wave" style={{ height: 8 }} aria-hidden="true">
-                                  <i style={{ height: 4, width: 1.5, background: mobileState === "crying" ? "#FF5147" : "#FF9F0A" }} />
-                                  <i style={{ height: 8, width: 1.5, background: mobileState === "crying" ? "#FF5147" : "#FF9F0A" }} />
-                                  <i style={{ height: 5, width: 1.5, background: mobileState === "crying" ? "#FF5147" : "#FF9F0A" }} />
-                                </span>
+                                <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#5AC8FA" }} />
+                                <div
+                                  style={{
+                                    width: 17,
+                                    height: 11,
+                                    borderRadius: 2.5,
+                                    overflow: "hidden",
+                                    position: "relative",
+                                    border: "0.5px solid rgba(255,255,255,0.28)",
+                                  }}
+                                >
+                                  <Image
+                                    src="/nanit-notch/crib-preview.jpg"
+                                    alt="Resting crib thumbnail"
+                                    fill
+                                    sizes="24px"
+                                    style={{ objectFit: "cover" }}
+                                  />
+                                </div>
+                              </div>
+                              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                                 <span
                                   style={{
                                     fontSize: 8.5,
                                     fontWeight: 600,
-                                    color: mobileState === "crying" ? "#FF5147" : "#FF9F0A",
+                                    color: "#F5F5F7",
+                                    fontVariantNumeric: "tabular-nums",
                                   }}
                                 >
-                                  {mobileState === "crying"
-                                    ? isListening
-                                      ? "Listening"
-                                      : cryingCanceled
-                                      ? "Muted"
-                                      : `Crying · ${countdown}s`
-                                    : isListening
-                                    ? "Listening"
-                                    : "Stirring"}
+                                  1h 08m
+                                </span>
+                                <span className="nn-wave" style={{ height: 8 }} aria-hidden="true">
+                                  <i style={{ height: 3, width: 1.5, background: "#A1A1A6" }} />
+                                  <i style={{ height: 6, width: 1.5, background: "#A1A1A6" }} />
+                                  <i style={{ height: 3, width: 1.5, background: "#A1A1A6" }} />
                                 </span>
                               </div>
-                              <span
-                                style={{
-                                  fontSize: 7.5,
-                                  fontWeight: 600,
-                                  color: "#FFFFFF",
-                                  background: isListening ? "#1F8A3E" : "#0066CC",
-                                  padding: "2px 6px",
-                                  borderRadius: 999,
-                                }}
-                              >
-                                {isListening ? "Mute" : "Listen"}
-                              </span>
-                            </div>
-                            {mobileState === "crying" && !cryingCanceled && !isListening && (
+                            </motion.div>
+                          ) : (
+                            <motion.div
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{ duration: 0.18 }}
+                            >
                               <div
                                 style={{
-                                  height: 2,
-                                  background: "rgba(255,81,71,0.25)",
-                                  borderRadius: 999,
-                                  marginTop: 5,
-                                  overflow: "hidden",
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  alignItems: "baseline",
+                                  marginBottom: 4,
                                 }}
                               >
-                                <motion.div
-                                  key={countdown}
-                                  initial={{ width: `${(countdown / 3) * 100}%` }}
-                                  animate={{ width: `${Math.max(0, ((countdown - 1) / 3) * 100)}%` }}
-                                  transition={{ duration: 0.95, ease: "linear" }}
-                                  style={{ height: "100%", background: "#FF5147", borderRadius: 999 }}
-                                />
+                                <span style={{ fontSize: 9.5, fontWeight: 600, color: "#F5F5F7" }}>
+                                  Maya <span style={{ color: "#A1A1A6", fontWeight: 400 }}>70°F</span>
+                                </span>
+                                <span
+                                  style={{
+                                    fontSize: 9,
+                                    fontWeight: 600,
+                                    color: "#5AC8FA",
+                                    fontVariantNumeric: "tabular-nums",
+                                  }}
+                                >
+                                  1h 08m
+                                </span>
                               </div>
-                            )}
-                          </motion.div>
-                        )}
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        layoutId="mob-nanit-surface"
-                        transition={springTransition}
-                        className="nn-glass-dark"
-                        onClick={() => selectMobileChapter("resting")}
-                        style={{
-                          position: "absolute",
-                          right: 10,
-                          bottom: 32,
-                          width: 148,
-                          borderRadius: 12,
-                          padding: 7,
-                          zIndex: 14,
-                        }}
-                      >
-                        <div
+                              <div
+                                style={{
+                                  position: "relative",
+                                  height: 82,
+                                  borderRadius: 7,
+                                  overflow: "hidden",
+                                  border: `0.5px solid ${
+                                    mobileState === "crying"
+                                      ? "rgba(255,81,71,0.5)"
+                                      : "rgba(255,159,10,0.45)"
+                                  }`,
+                                }}
+                              >
+                                <Image
+                                  src="/nanit-notch/crib-preview.jpg"
+                                  alt="Synthetic infrared crib camera"
+                                  fill
+                                  sizes="210px"
+                                  style={{ objectFit: "cover" }}
+                                  priority
+                                />
+                                <span
+                                  style={{
+                                    position: "absolute",
+                                    top: 4,
+                                    left: 4,
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 3,
+                                    fontSize: 7.5,
+                                    fontWeight: 600,
+                                    color: "#FFFFFF",
+                                    background: "rgba(0,0,0,0.65)",
+                                    padding: "1.5px 5px",
+                                    borderRadius: 999,
+                                  }}
+                                >
+                                  <span
+                                    style={{
+                                      width: 4,
+                                      height: 4,
+                                      borderRadius: "50%",
+                                      background: mobileState === "crying" ? "#FF5147" : "#FF9F0A",
+                                    }}
+                                  />
+                                  Live
+                                </span>
+                              </div>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  alignItems: "center",
+                                  marginTop: 5,
+                                }}
+                              >
+                                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                                  <span className="nn-wave" style={{ height: 8 }} aria-hidden="true">
+                                    <i style={{ height: 4, width: 1.5, background: mobileState === "crying" ? "#FF5147" : "#FF9F0A" }} />
+                                    <i style={{ height: 8, width: 1.5, background: mobileState === "crying" ? "#FF5147" : "#FF9F0A" }} />
+                                    <i style={{ height: 5, width: 1.5, background: mobileState === "crying" ? "#FF5147" : "#FF9F0A" }} />
+                                  </span>
+                                  <span
+                                    style={{
+                                      fontSize: 8.5,
+                                      fontWeight: 600,
+                                      color: mobileState === "crying" ? "#FF5147" : "#FF9F0A",
+                                    }}
+                                  >
+                                    {mobileState === "crying"
+                                      ? isListening
+                                        ? "Listening"
+                                        : cryingCanceled
+                                        ? "Muted"
+                                        : `Crying · ${countdown}s`
+                                      : isListening
+                                      ? "Listening"
+                                      : "Stirring"}
+                                  </span>
+                                </div>
+                                <span
+                                  style={{
+                                    fontSize: 7.5,
+                                    fontWeight: 600,
+                                    color: "#FFFFFF",
+                                    background: isListening ? "#1F8A3E" : "#0066CC",
+                                    padding: "2px 6px",
+                                    borderRadius: 999,
+                                  }}
+                                >
+                                  {isListening ? "Mute" : "Listen"}
+                                </span>
+                              </div>
+                              {mobileState === "crying" && !cryingCanceled && !isListening && (
+                                <div
+                                  style={{
+                                    height: 2,
+                                    background: "rgba(255,81,71,0.25)",
+                                    borderRadius: 999,
+                                    marginTop: 5,
+                                    overflow: "hidden",
+                                  }}
+                                >
+                                  <motion.div
+                                    key={countdown}
+                                    initial={{ width: `${(countdown / 3) * 100}%` }}
+                                    animate={{ width: `${Math.max(0, ((countdown - 1) / 3) * 100)}%` }}
+                                    transition={{ duration: 0.95, ease: "linear" }}
+                                    style={{ height: "100%", background: "#FF5147", borderRadius: 999 }}
+                                  />
+                                </div>
+                              )}
+                            </motion.div>
+                          )}
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          layoutId="mob-nanit-surface"
+                          transition={springTransition}
+                          className="nn-glass-dark"
+                          onClick={() => selectMobileChapter("resting", true)}
                           style={{
-                            width: 22,
-                            height: 2.5,
-                            borderRadius: 999,
-                            background: "rgba(255,255,255,0.42)",
-                            margin: "0 auto 4px",
-                          }}
-                        />
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "baseline",
-                            marginBottom: 4,
+                            position: "absolute",
+                            right: 10,
+                            bottom: 32,
+                            width: 148,
+                            borderRadius: 12,
+                            padding: 7,
+                            zIndex: 14,
                           }}
                         >
-                          <span style={{ fontSize: 9, fontWeight: 600, color: "#F5F5F7" }}>Maya</span>
-                          <span style={{ fontSize: 8.5, fontWeight: 600, color: "#5AC8FA", fontVariantNumeric: "tabular-nums" }}>
-                            1h 08m
-                          </span>
-                        </div>
-                        <div
-                          style={{
-                            position: "relative",
-                            height: 58,
-                            borderRadius: 6,
-                            overflow: "hidden",
-                            border: "0.5px solid rgba(255,255,255,0.22)",
-                          }}
-                        >
-                          <Image
-                            src="/nanit-notch/crib-preview.jpg"
-                            alt="Pinned floating crib window"
-                            fill
-                            sizes="150px"
-                            style={{ objectFit: "cover" }}
+                          <div
+                            style={{
+                              width: 22,
+                              height: 2.5,
+                              borderRadius: 999,
+                              background: "rgba(255,255,255,0.42)",
+                              margin: "0 auto 4px",
+                            }}
                           />
-                        </div>
-                      </motion.div>
-                    )}
-                  </LayoutGroup>
+                          <div
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "baseline",
+                              marginBottom: 4,
+                            }}
+                          >
+                            <span style={{ fontSize: 9, fontWeight: 600, color: "#F5F5F7" }}>Maya</span>
+                            <span style={{ fontSize: 8.5, fontWeight: 600, color: "#5AC8FA", fontVariantNumeric: "tabular-nums" }}>
+                              1h 08m
+                            </span>
+                          </div>
+                          <div
+                            style={{
+                              position: "relative",
+                              height: 58,
+                              borderRadius: 6,
+                              overflow: "hidden",
+                              border: "0.5px solid rgba(255,255,255,0.22)",
+                            }}
+                          >
+                            <Image
+                              src="/nanit-notch/crib-preview.jpg"
+                              alt="Pinned floating crib window"
+                              fill
+                              sizes="150px"
+                              style={{ objectFit: "cover" }}
+                            />
+                          </div>
+                        </motion.div>
+                      )}
+                    </LayoutGroup>
 
-                  {/* Mini Liquid Glass macOS Dock */}
-                  <div className="nn-mob-dock" aria-hidden="true">
-                    <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#5BA7E6,#2D74C4)" }} />
-                    <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#E8EDF2,#C8D1DC)" }} />
-                    <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#5BC96D,#349E48)" }} />
-                    <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#F5E09C,#E0B754)" }} />
-                    <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#3D3E44,#232429)" }} />
+                    {/* Mini Liquid Glass macOS Dock */}
+                    <div className="nn-mob-dock" aria-hidden="true">
+                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#5BA7E6,#2D74C4)" }} />
+                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#E8EDF2,#C8D1DC)" }} />
+                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#5BC96D,#349E48)" }} />
+                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#F5E09C,#E0B754)" }} />
+                      <div className="nn-mob-dock-dot" style={{ background: "linear-gradient(180deg,#3D3E44,#232429)" }} />
+                    </div>
                   </div>
                 </div>
+                <div className="nn-mob-mbp-base" />
               </div>
-              <div className="nn-mob-mbp-base" />
-            </div>
 
-            {/* Unified 4-state Mobile Tap Segmented Control */}
-            <div
-              role="tablist"
-              aria-label="Monitor state"
-              style={{
-                marginTop: 14,
-                display: "grid",
-                gridTemplateColumns: "repeat(4, 1fr)",
-                gap: 4,
-                padding: 4,
-                borderRadius: 999,
-                background: "rgba(0,0,0,0.06)",
-              }}
-            >
-              {CHAPTERS.map((ch) => (
-                <button
+              {/* Compact Interactive Chapter Pills synced with Scroll */}
+              <div className="nn-mob-pill-progress" role="tablist" aria-label="Monitor state">
+                {CHAPTERS.map((ch) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={mobileState === ch.id}
+                    className={`nn-mob-pill-tab ${mobileState === ch.id ? "active" : ""}`}
+                    onClick={() => selectMobileChapter(ch.id, true)}
+                  >
+                    {ch.id === "pinned" ? "Pin" : ch.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Scrollable Editorial Story Cards that drive the sticky MacBook Pro above */}
+          <div className="nn-wrap nn-mob-story-list">
+            {CHAPTERS.map((ch, idx) => {
+              const isActive = mobileState === ch.id;
+              return (
+                <div
                   key={ch.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={mobileState === ch.id}
-                  onClick={() => selectMobileChapter(ch.id)}
-                  style={{
-                    height: 44,
-                    borderRadius: 999,
-                    border: "none",
-                    background: mobileState === ch.id ? "#FFFFFF" : "transparent",
-                    color: mobileState === ch.id ? "#1D1D1F" : "#59595E",
-                    fontSize: 12.5,
-                    fontWeight: mobileState === ch.id ? 600 : 500,
-                    boxShadow:
-                      mobileState === ch.id ? "0 2px 8px rgba(0,0,0,0.1)" : "none",
-                    cursor: "pointer",
+                  ref={(el) => {
+                    mobileCardRefs.current[idx] = el;
                   }}
+                  className={`nn-mob-story-card ${isActive ? "active" : ""}`}
+                  onClick={() => selectMobileChapter(ch.id)}
                 >
-                  {ch.id === "pinned" ? "Pin" : ch.title}
-                </button>
-              ))}
-            </div>
+                  <div className="nn-mob-story-card-inner">
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: 11.5,
+                          fontWeight: 600,
+                          letterSpacing: "0.05em",
+                          textTransform: "uppercase",
+                          color: isActive ? "#0055B3" : "#59595E",
+                        }}
+                      >
+                        {ch.num} · {ch.title}
+                      </span>
+                      {ch.id === "crying" && isActive && !cryingCanceled && !isListening && (
+                        <span
+                          style={{
+                            fontSize: 12,
+                            fontWeight: 600,
+                            color: "#D70015",
+                            fontVariantNumeric: "tabular-nums",
+                          }}
+                        >
+                          Unmuting in {countdown}s
+                        </span>
+                      )}
+                    </div>
+                    <h2 className="nn-mob-story-headline">{ch.headline}</h2>
+                    <p className="nn-mob-story-body">{ch.detail}</p>
 
-            {/* Crisp state explanation + 44pt interactive action buttons below the bezel */}
-            <div
-              className="nn-glass-light"
-              style={{
-                marginTop: 10,
-                borderRadius: 16,
-                padding: "12px 14px",
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-                <span style={{ fontSize: 13.5, fontWeight: 600, color: "#1D1D1F" }}>
-                  {mobileChapterMeta.num} · {mobileChapterMeta.title}
-                </span>
-                {mobileState === "crying" && !cryingCanceled && !isListening && (
-                  <span style={{ fontSize: 12, fontWeight: 600, color: "#D70015", fontVariantNumeric: "tabular-nums" }}>
-                    Unmuting in {countdown}s
-                  </span>
-                )}
-              </div>
-              <p style={{ fontSize: 13, color: "#59595E", lineHeight: 1.4 }}>
-                {mobileChapterMeta.detail}
-              </p>
-              {mobileState === "crying" && (
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCryingCanceled(true);
-                      setIsListening(false);
-                    }}
-                    className="nn-btn nn-btn-glass"
-                    style={{ height: 44, fontSize: 13.5, padding: "0 12px" }}
-                  >
-                    {cryingCanceled ? "Muted" : "Stay muted"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsListening((v) => !v)}
-                    className="nn-btn nn-btn-primary"
-                    style={{
-                      height: 44,
-                      fontSize: 13.5,
-                      padding: "0 12px",
-                      background: isListening ? "#1F8A3E" : undefined,
-                    }}
-                  >
-                    {isListening ? "Mute audio" : "Listen now"}
-                  </button>
+                    {ch.id === "crying" && (
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "1fr 1fr",
+                          gap: 8,
+                          marginTop: 14,
+                        }}
+                      >
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setCryingCanceled(true);
+                            setIsListening(false);
+                          }}
+                          className="nn-btn nn-btn-glass"
+                          style={{ height: 44, fontSize: 13.5, padding: "0 12px" }}
+                        >
+                          {cryingCanceled ? "Muted" : "Stay muted"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsListening((v) => !v);
+                          }}
+                          className="nn-btn nn-btn-primary"
+                          style={{
+                            height: 44,
+                            fontSize: 13.5,
+                            padding: "0 12px",
+                            background: isListening ? "#1F8A3E" : undefined,
+                          }}
+                        >
+                          {isListening ? "Mute audio" : "Listen now"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
-            </div>
+              );
+            })}
           </div>
         </section>
 
@@ -1003,6 +1130,16 @@ export function NanitNotchExperience() {
                         <motion.div
                           layout
                           layoutId="desktop-nanit-surface"
+                          initial={false}
+                          animate={{
+                            width: isExpandedInNotch
+                              ? 356
+                              : externalDisplay
+                              ? 256
+                              : notchEarsVisible
+                              ? 292
+                              : 118,
+                          }}
                           onMouseEnter={() => activeState === "resting" && setHoverPeek(true)}
                           onMouseLeave={() => setHoverPeek(false)}
                           transition={springTransition}
@@ -1011,7 +1148,6 @@ export function NanitNotchExperience() {
                             top: externalDisplay ? 38 : 0,
                             left: "50%",
                             x: "-50%",
-                            width: isExpandedInNotch ? 356 : externalDisplay ? 256 : 292,
                             background: isExpandedInNotch
                               ? externalDisplay
                                 ? "linear-gradient(180deg, rgba(20,21,25,0.96) 0%, rgba(12,13,16,0.98) 100%)"
@@ -1027,7 +1163,9 @@ export function NanitNotchExperience() {
                                 : 999
                               : isExpandedInNotch
                               ? "0 0 22px 22px"
-                              : "0 0 14px 14px",
+                              : notchEarsVisible
+                              ? "0 0 14px 14px"
+                              : "0 0 10px 10px",
                             borderTopWidth: externalDisplay ? "0.5px" : 0,
                             borderLeftWidth: "0.5px",
                             borderRightWidth: "0.5px",
@@ -1038,7 +1176,9 @@ export function NanitNotchExperience() {
                                 ? "rgba(255,81,71,0.56)"
                                 : activeState === "stirring"
                                 ? "rgba(255,159,10,0.5)"
-                                : "rgba(255,255,255,0.2)",
+                                : notchEarsVisible || externalDisplay
+                                ? "rgba(255,255,255,0.2)"
+                                : "transparent",
                             padding: isExpandedInNotch
                               ? externalDisplay
                                 ? "14px 14px 14px"
@@ -1046,16 +1186,21 @@ export function NanitNotchExperience() {
                               : externalDisplay
                               ? "7px 14px"
                               : "0 12px",
-                            height: isExpandedInNotch ? "auto" : externalDisplay ? 38 : 32,
+                            height: isExpandedInNotch ? "auto" : externalDisplay ? 38 : notchEarsVisible ? 32 : 30,
                             zIndex: 12,
                             overflow: "hidden",
                             boxShadow:
-                              "0 22px 48px rgba(0,0,0,0.56), inset 0 -0.5px 0 rgba(255,255,255,0.12)",
+                              notchEarsVisible || isExpandedInNotch || externalDisplay
+                                ? "0 22px 48px rgba(0,0,0,0.56), inset 0 -0.5px 0 rgba(255,255,255,0.12)"
+                                : "none",
                             cursor: activeState === "resting" ? "pointer" : "default",
                           }}
                         >
                           {!isExpandedInNotch ? (
-                            <div
+                            <motion.div
+                              initial={false}
+                              animate={{ opacity: notchEarsVisible || externalDisplay ? 1 : 0 }}
+                              transition={{ duration: 0.24, delay: notchEarsVisible ? 0.12 : 0 }}
                               style={{
                                 height: "100%",
                                 display: "flex",
@@ -1114,7 +1259,7 @@ export function NanitNotchExperience() {
                                   <i style={{ height: 4, background: "#A1A1A6" }} />
                                 </span>
                               </div>
-                            </div>
+                            </motion.div>
                           ) : (
                             <div>
                               {/* Header row */}
@@ -1472,12 +1617,26 @@ export function NanitNotchExperience() {
                 <div className="nn-mbp-base" />
               </motion.div>
 
-              {/* Single Unified Chapter Bar + Display Mode Switch */}
+              {/* Single Unified Chapter Bar + Story Headline + Display Mode Switch */}
               <div className="nn-chapter-controls">
                 <div className="nn-chapter-meta-row">
-                  <span style={{ fontSize: 13, fontWeight: 500, color: "#59595E" }}>
-                    {activeChapterMeta.detail}
-                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontFamily: "var(--nn-sf-display)",
+                        fontSize: 20,
+                        fontWeight: 600,
+                        letterSpacing: "-0.025em",
+                        color: "#1D1D1F",
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      {activeChapterMeta.headline}
+                    </div>
+                    <div style={{ fontSize: 13, color: "#59595E", marginTop: 2 }}>
+                      {activeChapterMeta.detail}
+                    </div>
+                  </div>
                   <div className="nn-display-switch nn-glass-light" role="group" aria-label="Display type">
                     <button
                       type="button"
