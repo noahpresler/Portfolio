@@ -48,10 +48,10 @@ const CHAPTERS: ChapterMeta[] = [
     id: "crying",
     num: "03",
     title: "Crying",
-    headline: "Three seconds before it unmutes.",
-    shortDesc: "3s cancel",
+    headline: "Five seconds before it unmutes.",
+    shortDesc: "5s cancel",
     detail:
-      "Crying triggers a calm 3-second countdown with Stay muted so it never interrupts a call, or tap Listen right away.",
+      "Crying starts a calm 5-second countdown with Stay muted so it never interrupts a call, or tap Listen right away. You can also set it to always stay muted.",
   },
   {
     id: "pinned",
@@ -69,9 +69,9 @@ const DMG_URL =
 const PAGE_URL = "https://presler.me/nanit-notch";
 const REPO_URL = "https://github.com/noahpresler/nanit-bridge";
 const AGENT_PROMPT =
-  "Install and set up Nanit Notch and nanit-bridge from https://github.com/noahpresler/nanit-bridge using its skills/nanit-setup/SKILL.md guide.";
+  "Set up nanit-bridge on this computer by following https://github.com/noahpresler/nanit-bridge/blob/main/skills/nanit-setup/SKILL.md, then install the Mac app from its latest release. Ask me before connecting it to Miara.";
 const PAIR_COMMAND =
-  "python bridge.py pair --remote https://bridge.your-tailnet.ts.net:8443";
+  ".venv/bin/python bridge.py pair";
 
 type ClientEnv = "mac" | "ios-share" | "share" | "non-mac";
 
@@ -231,7 +231,7 @@ export function NanitNotchExperience() {
   const [externalDisplay, setExternalDisplay] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [cryingCanceled, setCryingCanceled] = useState(false);
-  const [countdown, setCountdown] = useState(3);
+  const [countdown, setCountdown] = useState(5);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyFailedId, setCopyFailedId] = useState<string | null>(null);
   const [showAgentSheet, setShowAgentSheet] = useState(false);
@@ -292,13 +292,13 @@ export function NanitNotchExperience() {
       if (next === "crying") {
         setCryingCanceled(false);
         setIsListening(false);
-        setCountdown(3);
+        setCountdown(5);
       }
       return next;
     });
   });
 
-  // Live 3-second crying countdown timer (works on both desktop and mobile)
+  // Live 5-second crying countdown timer (works on both desktop and mobile)
   const isCryingActive = activeState === "crying" || mobileState === "crying";
   useEffect(() => {
     if (!isCryingActive || cryingCanceled || isListening || countdown <= 0) {
@@ -354,7 +354,7 @@ export function NanitNotchExperience() {
       if (next === "crying") {
         setCryingCanceled(false);
         setIsListening(false);
-        setCountdown(3);
+        setCountdown(5);
       }
       return next;
     });
@@ -366,7 +366,7 @@ export function NanitNotchExperience() {
     if (next === "crying") {
       setCryingCanceled(false);
       setIsListening(false);
-      setCountdown(3);
+      setCountdown(5);
     }
     if (scrollToChapter && mobileTrackRef.current && !prefersReducedMotion) {
       const rect = mobileTrackRef.current.getBoundingClientRect();
@@ -394,7 +394,7 @@ export function NanitNotchExperience() {
     if (next === "crying") {
       setCryingCanceled(false);
       setIsListening(false);
-      setCountdown(3);
+      setCountdown(5);
     }
     if (scrollToChapter && scrollTrackRef.current && !prefersReducedMotion) {
       const rect = scrollTrackRef.current.getBoundingClientRect();
@@ -1003,8 +1003,8 @@ export function NanitNotchExperience() {
                                 >
                                   <motion.div
                                     key={countdown}
-                                    initial={{ width: `${(countdown / 3) * 100}%` }}
-                                    animate={{ width: `${Math.max(0, ((countdown - 1) / 3) * 100)}%` }}
+                                    initial={{ width: `${(countdown / 5) * 100}%` }}
+                                    animate={{ width: `${Math.max(0, ((countdown - 1) / 5) * 100)}%` }}
                                     transition={{ duration: 0.95, ease: "linear" }}
                                     style={{ height: "100%", background: "#FF5147", borderRadius: 999 }}
                                   />
@@ -1709,7 +1709,7 @@ export function NanitNotchExperience() {
                                 </div>
                               </div>
 
-                              {/* Live 3s Crying Countdown Progress Bar */}
+                              {/* Live 5s Crying Countdown Progress Bar */}
                               {activeState === "crying" && !cryingCanceled && !isListening && (
                                 <div
                                   style={{
@@ -1722,9 +1722,9 @@ export function NanitNotchExperience() {
                                 >
                                   <motion.div
                                     key={countdown}
-                                    initial={{ width: `${(countdown / 3) * 100}%` }}
+                                    initial={{ width: `${(countdown / 5) * 100}%` }}
                                     animate={{
-                                      width: `${Math.max(0, ((countdown - 1) / 3) * 100)}%`,
+                                      width: `${Math.max(0, ((countdown - 1) / 5) * 100)}%`,
                                     }}
                                     transition={{ duration: 0.95, ease: "linear" }}
                                     style={{
@@ -1942,7 +1942,7 @@ export function NanitNotchExperience() {
                 <div className="nn-arch-tag">Bridge</div>
                 <div className="nn-arch-title">nanit-bridge</div>
                 <p className="nn-arch-body">
-                  Runs quietly on a home Mac or server. Auto-discovered over Bonjour on LAN, or reachable from anywhere over Tailscale HTTPS.
+                  Runs quietly on a home Mac or server. Found on home Wi-Fi with Bonjour, or from anywhere on your Tailscale. No bridge yet? The Mac app sets one up.
                 </p>
               </div>
 
@@ -1954,7 +1954,7 @@ export function NanitNotchExperience() {
                 <div className="nn-arch-tag">Your Mac</div>
                 <div className="nn-arch-title">Nanit Notch</div>
                 <p className="nn-arch-body">
-                  Native SwiftUI app for macOS 14+. Direct low-latency WebRTC video, 3-second crying alert cancel, and native Start at Login.
+                  Native SwiftUI app for macOS 14+. Direct low-latency WebRTC video, a 5-second auto-unmute you can cancel or turn off, and native Start at Login.
                 </p>
               </div>
             </div>
@@ -1967,7 +1967,7 @@ export function NanitNotchExperience() {
             <div className="nn-eyebrow">Install in minutes</div>
             <h2 className="nn-h2">Download directly, or let your coding agent set it up.</h2>
             <p className="nn-lead">
-              Install the universal Mac app on your laptop, or hand the repo’s built-in setup skill to Claude Code, Cursor, or Codex.
+              Install the universal Mac app and it sets up the bridge from the notch, or hand the repo’s setup guide to Claude Code, Codex, Antigravity or Cursor.
             </p>
 
             <div className="nn-setup-grid">
@@ -1978,7 +1978,7 @@ export function NanitNotchExperience() {
                     Nanit Notch for macOS
                   </div>
                   <p className="nn-arch-body" style={{ marginTop: 8 }}>
-                    Finds nanit-bridge automatically on your home network via Bonjour, or pairs in one click with a remote Tailscale link. Signed universal binary with Sparkle auto-updates.
+                    Finds nanit-bridge on this Mac, home Wi-Fi or your Tailscale, and Macs on your Tailscale account connect with no pairing. No bridge yet? It installs one from the notch, no Terminal. For a bridge on someone else’s account, run this there and paste the link. Signed, notarized, and it updates itself.
                   </p>
                 </div>
 
@@ -2074,10 +2074,10 @@ export function NanitNotchExperience() {
                 <div>
                   <div className="nn-arch-tag">Guided agent skill</div>
                   <div className="nn-arch-title" style={{ fontSize: 22 }}>
-                    Set up with an AI agent
+                    Set up with any coding agent
                   </div>
                   <p className="nn-arch-body" style={{ marginTop: 8 }}>
-                    The repository ships with a guided setup skill that installs nanit-bridge, configures a LaunchAgent, wires optional Tailscale HTTPS for remote laptops, and opens the pairing link.
+                    The repository’s setup guide works in any coding agent. It installs nanit-bridge, starts it at login, and asks before connecting Miara.
                   </p>
                 </div>
 
@@ -2210,10 +2210,10 @@ export function NanitNotchExperience() {
                   color: "#1D1D1F",
                 }}
               >
-                Paste this into Claude Code, Cursor, or Codex
+                Paste this into any coding agent
               </h3>
               <p style={{ fontSize: 14, color: "#59595E", marginTop: 6, lineHeight: 1.48 }}>
-                Your agent reads the repository’s setup skill, installs the bridge on your home Mac, configures remote Tailscale HTTPS if needed, and pairs Nanit Notch automatically.
+                Your agent follows the repository’s setup guide, installs the bridge on your home Mac and starts it at login. Macs on your Tailscale account find it with no pairing.
               </p>
               <div className="nn-code-box" style={{ marginTop: 16 }}>
                 <code style={{ whiteSpace: "normal" }}>{AGENT_PROMPT}</code>
