@@ -5,7 +5,7 @@ import "./nanit-notch.css";
 const PAGE_URL = "https://presler.me/nanit-notch";
 const PAGE_TITLE = "Nanit Notch: quiet baby monitor for Mac";
 const PAGE_DESCRIPTION =
-  "Your Nanit camera, tucked into the MacBook notch. Opens when a nap starts, grows on motion or crying with a 3-second cancel, and detaches into a draggable Liquid Glass window. Free and open source for macOS 14+.";
+  "Your Nanit camera, tucked into the MacBook notch. Opens when a nap starts, grows on motion or crying with a 5-second cancel, and detaches into a draggable Liquid Glass window. Free and open source for macOS 14+.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
